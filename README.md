@@ -5,6 +5,7 @@ This is a curated collection of [Agent Skills](https://agentskills.io) for [Cort
 Each skill is a folder containing a `SKILL.md` that teaches CoCo a workflow, coding standard, or domain-specific best practice. CoCo already ships with 50+ [bundled skills](https://docs.snowflake.com/en/user-guide/cortex-code/bundled-skills) (run `/skill` to browse). The skills here extend that catalog with workflows contributed by Data Superheroes, Snowflake employees, and partners.
 
 - [Install these skills](#install-these-skills)
+- [What belongs in this repo](#what-belongs-in-this-repo)
 - [Skill catalog](#skill-catalog)
 - [Plugins](#plugins)
 - [Authoring a skill](#authoring-a-skill)
@@ -37,6 +38,19 @@ Install the skill at https://github.com/Snowflake-Labs/coco-skills/tree/main/ski
 Once installed, invoke a skill by typing `$<skill-name>` followed by your prompt. Run `/skill list` to see what's loaded, or `$$` to verify the active session's skill set.
 
 > **Snowflake connection required.** Most skills here run SQL or call Cortex services. Set your active connection with `cortex connections set <name>` before invoking.
+
+---
+
+## What belongs in this repo
+
+This repo is for skills that make the most of CoCo, Snowflake, and the open source projects Snowflake invests in. We look for skills that:
+
+- **Use Snowflake or CoCo directly.** Examples: working with Snowflake features, connecting or migrating data to Snowflake, or supporting Snowflake-backed OSS such as Streamlit, TruLens, and Apache Ossie. General-purpose skills (video editing, social posts, and the like) belong elsewhere, even if they're useful.
+- **Produce a tangible outcome.** A migration, a generated model, a configured integration. Readiness checks and "grading" skills are only accepted case by case, because they are open to interpretation.
+- **Work without hand-holding.** A user should be able to use the result without contacting Snowflake. Some skills need admin privileges; that's fine, but say so up front.
+- **Are honest about third-party services.** If a skill connects to a non-Snowflake service, it must tell the user they need an account with that service and ask before continuing.
+
+We do not distribute skills in legally classified high-risk or high-impact categories on Snowflake's behalf: healthcare or medical/biological data, profiling or social scoring of individuals (including most HR, payroll, and recruiting use cases, and military or law enforcement use), biometric data processing, and automated security checking or exploitation of code. The full criteria are in [CONTRIBUTING.md](CONTRIBUTING.md#what-we-accept).
 
 ---
 
@@ -105,7 +119,7 @@ Plugins in this repo:
 3. **Write the body** — Overview, Workflow with numbered steps, Common Mistakes. Aim for under ~500 words; move reference material to `references/<topic>.md`, executable helpers to `scripts/`.
 4. **Pick a license** — Apache 2.0 for community contributors, Snowflake license for employees. The license file lives **inside the skill folder**, not at the repo root.
 5. **Test in CoCo** — load your local skill with `Install the skill at <path>` and run a few sessions against representative tasks.
-6. **Open a PR** — see [CONTRIBUTING.md](CONTRIBUTING.md) for the review checklist.
+6. **Open a PR** — confirm your skill fits [what we accept](CONTRIBUTING.md#what-we-accept), then follow [CONTRIBUTING.md](CONTRIBUTING.md) for the review checklist.
 
 ---
 
