@@ -365,17 +365,19 @@ class Rules:
         rel = "/".join(parts)
         if INSTRUCTION_FILES.intersection(parts):
             return True
-        if ".git" in parts:
-            # Every .git in the path is checked: a repository nested inside .git/refs or .git/objects
-            # of another one is still a repository to git.
-            return any(part == ".git" and Rules._git_denied(parts[index + 1:], directory)
-                       for index, part in enumerate(parts))
+        # Checked before .git, so nothing under .vscode/ or .claude/ comes back, not even the data
+        # of a repository nested there.
         for pattern in PULL_DENY:
             if pattern.endswith("/"):
                 if rel == pattern[:-1] or rel.startswith(pattern):
                     return True
             elif rel == pattern:
                 return True
+        if ".git" in parts:
+            # Every .git in the path is checked: a repository nested inside .git/refs or .git/objects
+            # of another one is still a repository to git.
+            return any(part == ".git" and Rules._git_denied(parts[index + 1:], directory)
+                       for index, part in enumerate(parts))
         return False
 
 
