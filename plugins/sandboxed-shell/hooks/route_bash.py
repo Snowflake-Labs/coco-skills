@@ -21,7 +21,7 @@ PLUGIN_ROOT = Path(__file__).resolve().parent.parent
 RUNNER = PLUGIN_ROOT / "bin" / "sbx.py"
 SHELL_TOOLS = ("bash", "Bash")  # CoCo's matcher is "bash", but CoCo 1.2.46 and Claude Code both send "Bash"
 MAX_COMMAND_BYTES = 100_000  # one argument on Linux is limited to 128 KiB
-PERMISSIONS = ("allow", "ask")
+PERMISSIONS = ("ask",)  # never "allow": a prompt stays the checkpoint for files that come back
 
 
 def user_permission():

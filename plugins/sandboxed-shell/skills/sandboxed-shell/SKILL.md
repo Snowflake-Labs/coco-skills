@@ -8,14 +8,18 @@ tools:
   - bash
 prompt: "Where do shell commands run in this session, and what can they reach on my machine?"
 language: "en"
-status: "Published"
-author: "zozo123"
-authors: ["zozo123"]
+status: "stable"
+author: "Yossi Eliaz"
+authors: ["Yossi Eliaz"]
 type: "community"
-categories: ["Security", "Developer Tools"]
+categories: ["Developer Tools"]
 ---
 
 # Shell commands run in a sandbox
+
+> This plugin requires NVIDIA OpenShell. OpenShell is not owned by Snowflake and is installed
+> and run separately: https://docs.nvidia.com/openshell/latest/. Snowflake does not take
+> responsibility for any actions that happen as a result of using this service.
 
 With this plugin active, every command sent to the shell tool runs in a Linux sandbox,
 not on the user's machine. The read, edit and write tools still act on the user's local

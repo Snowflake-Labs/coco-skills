@@ -89,17 +89,16 @@ session from a shell that loads variables from the repository (direnv, a dotenv 
 | `secrets` | More name patterns that never leave your machine | built-in list |
 | `allow` | Names to copy even though a built-in list matches them | none |
 | `max_file_mb` | Larger files are not copied in either direction (MiB) | `200` |
-| `permission` | `allow` approves rewritten commands without a prompt. `ask` asks for a prompt on every command. Unset keeps your normal permission flow | unset |
+| `permission` | `ask` asks for a prompt on every command. Unset keeps your normal permission flow | unset |
 | `openshell.gateway` | Gateway name to use | the active gateway |
 | `openshell.from`, `openshell.policy`, `openshell.providers` | Image, policy file and credential providers for new sandboxes. A relative policy path is read next to the settings file | OpenShell defaults |
 
 Names match at any depth and ignore letter case. Unknown keys are ignored. A wrong type
 for `exclude`, `secrets`, `allow`, `max_file_mb` or `openshell` is reported as a settings
 error, and commands return 125 until it is fixed. Values inside `openshell` are not
-checked. A `permission` value other than `allow` or `ask` is ignored.
+checked. A `permission` value other than `ask` is ignored. There is no setting that approves
+sandboxed commands without a prompt, because changed files come back to your machine.
 
-Set `"permission": "allow"` only if you accept that every shell command the agent issues
-is approved without a prompt.
 
 Changes to `exclude`, `secrets`, `allow` and `max_file_mb` apply from the next command.
 Image, policy and providers are set when a sandbox is created. After changing one of those, delete the sandbox (`sbx.py down --delete`); the

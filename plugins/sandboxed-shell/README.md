@@ -1,5 +1,9 @@
 # Sandboxed shell
 
+> This plugin requires NVIDIA OpenShell. OpenShell is not owned by Snowflake and is installed
+> and run separately: https://docs.nvidia.com/openshell/latest/. Snowflake does not take
+> responsibility for any actions that happen as a result of using this service.
+
 Runs the agent's shell commands in an [NVIDIA OpenShell](https://docs.nvidia.com/openshell/latest/)
 sandbox instead of on your machine.
 
@@ -95,6 +99,8 @@ Files a command changed come back only inside the project directory. These never
   `conda-meta`), whatever it is called, and a new `pyvenv.cfg`. An activated environment's
   `python3`, the hook's included, reads those files every time it starts.
 - `AGENTS.md`, `CLAUDE.md`, `CLAUDE.local.md`, `GEMINI.md` and `.cursorrules`, at any depth.
+- `.vscode` and `.idea` at the top of the project. An editor can run a task from them
+  when the folder opens.
 - Every name on the lists above.
 
 All of these checks ignore letter case and invisible characters, as a macOS or Windows
@@ -110,7 +116,7 @@ paths of a command. A deletion it does not apply is not printed.
 ## What is not protected
 
 - **Other files a command changes in the project do come back.** A command can rewrite a
-  `Makefile`, a `package.json` script, a CI file or a `.husky` hook. Review the changes
+  `Makefile`, a `package.json` script, a CI file, a `.husky` hook or `.pre-commit-config.yaml`. Review the changes
   before you run them outside the sandbox.
 - **Other tools.** Only the shell tool is routed to the sandbox. File, SQL, web and MCP
   tools behave as before; govern them with your permission settings.
@@ -217,5 +223,6 @@ Mac. The plugin adds about 0.4 s to a command. The first command in a project of
 
 ## License
 
-Apache-2.0. See [LICENSE](LICENSE) and [NOTICE](NOTICE). Source, tests and issues:
-https://github.com/zozo123/sandboxed-shell.
+Apache-2.0. See [LICENSE](LICENSE) and [NOTICE](NOTICE). This copy in Snowflake-Labs/coco-skills
+is the canonical one that CoCo installs, and fixes land here. The test suite and development
+history are at https://github.com/zozo123/sandboxed-shell.

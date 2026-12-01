@@ -63,8 +63,11 @@ DEFAULT_SECRETS = [
 # Agent configuration: it holds tokens (MCP servers) and decides what the agent may do.
 AGENT_CONFIG = [".cortex", ".claude", ".cursor", ".mcp.json"]
 SECRET_EXCEPTIONS = [".env.example", ".env.sample", ".env.template"]
-# Never written back to this machine: files that could make the host run code later.
-PULL_DENY = [".git/hooks/", ".git/config", ".cortex/", ".claude/", ".cursor/", ".mcp.json", ".envrc"]
+# Never written back to this machine: agent, Git and editor configuration that could make the
+# host run code later (an editor task can run when the folder opens). Other files that the host
+# may run, such as a Makefile or a pre-commit config, do come back; the README asks to review them.
+PULL_DENY = [".git/hooks/", ".git/config", ".cortex/", ".claude/", ".cursor/", ".mcp.json", ".envrc",
+             ".vscode/", ".idea/"]
 # Instruction files steer the next agent session on this machine. They go into the sandbox
 # (a command may read them) and never come back from it.
 INSTRUCTION_FILES = {"agents.md", "claude.md", "claude.local.md", "gemini.md", ".cursorrules"}
