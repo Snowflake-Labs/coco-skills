@@ -9,11 +9,17 @@ of it. The original text stays readable in permission prompts and transcripts.
 
 Any failure exits with code 2, which blocks the tool call. A command is never run
 unsandboxed as a fallback.
+
+The harness has a fallback of its own: if a hook does not answer within its timeout (60 s
+in hooks.json), CoCo runs the original command on this machine. So the hook keeps a much
+shorter deadline of its own (10 s) and reads at most 1 MB of input: a slow start, a stalled
+stdin or a loaded machine ends with the call blocked, never with the harness's fallback.
 """
 import json
 import os
 import re
 import shlex
+import signal
 import sys
 from pathlib import Path
 
@@ -21,6 +27,8 @@ PLUGIN_ROOT = Path(__file__).resolve().parent.parent
 RUNNER = PLUGIN_ROOT / "bin" / "sbx.py"
 SHELL_TOOLS = ("bash", "Bash")  # CoCo's matcher is "bash", but CoCo 1.2.46 and Claude Code both send "Bash"
 MAX_COMMAND_BYTES = 100_000  # one argument on Linux is limited to 128 KiB
+MAX_EVENT_BYTES = 1_000_000  # the event is one small JSON object; a bounded read keeps the hook fast
+DEADLINE_SECONDS = 10  # well under the 60 s hook timeout, after which CoCo would run the original command
 PERMISSIONS = ("ask",)  # never "allow": a prompt stays the checkpoint for files that come back
 
 
@@ -34,6 +42,30 @@ def user_permission():
     except (OSError, ValueError, AttributeError):
         return None
     return value if value in PERMISSIONS else None
+
+
+def deadline_seconds():
+    """The hook's own deadline. SBX_HOOK_DEADLINE (whole seconds) can shorten it, never lengthen it."""
+    try:
+        value = int(os.environ.get("SBX_HOOK_DEADLINE", DEADLINE_SECONDS))
+    except ValueError:
+        return DEADLINE_SECONDS
+    return min(max(value, 1), DEADLINE_SECONDS)
+
+
+class DeadlinePassed(Exception):
+    pass
+
+
+def on_deadline(signum, frame):
+    raise DeadlinePassed(f"the hook did not finish within its {deadline_seconds()} s deadline")
+
+
+def read_event(stream):
+    data = stream.read(MAX_EVENT_BYTES + 1)
+    if len(data) > MAX_EVENT_BYTES:
+        raise ValueError(f"the hook input is larger than {MAX_EVENT_BYTES} bytes")
+    return json.loads(data)
 
 
 def quote(part):
@@ -90,15 +122,21 @@ def rewrite(event):
 
 
 def main():
-    response = rewrite(json.load(sys.stdin))
+    response = rewrite(read_event(sys.stdin.buffer))
     if response is not None:
         sys.stdout.write(json.dumps(response, allow_nan=False))  # strict JSON, written in one piece or not at all
     return 0
 
 
 if __name__ == "__main__":
+    if hasattr(signal, "SIGALRM"):  # every supported system; native Windows is refused in rewrite()
+        signal.signal(signal.SIGALRM, on_deadline)
+        signal.alarm(deadline_seconds())
     try:
-        sys.exit(main())
+        code = main()
+        if hasattr(signal, "SIGALRM"):
+            signal.alarm(0)
+        sys.exit(code)
     except SystemExit:
         raise
     except BaseException as exc:  # fail closed: block the call, never fall back to the host
