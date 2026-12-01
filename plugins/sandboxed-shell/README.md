@@ -40,8 +40,9 @@ your machine. The plugin's runner has no way to run a command on your machine, w
 
 The read, edit and write tools keep working on your local files. If no sandbox can be
 reached, the command does not run: the call returns exit code 125 and a message. The
-runner has no code path that runs a command on your machine. CoCo itself has one: if the
-hook does not answer within its time limit, CoCo runs the original command (see
+runner has no code path that runs a command on your machine. CoCo itself has one: if a
+hook does not answer within its time limit (60 s), CoCo runs the original command. So the
+hook keeps its own 10-second deadline and blocks the call when it passes (see
 [What is not protected](#what-is-not-protected)).
 
 ## Where commands run
@@ -125,9 +126,13 @@ paths of a command. A deletion it does not apply is not printed.
   such as `bash(git *)` no longer approves `git status`, and a deny rule such as
   `bash(rm *)` no longer stops `rm`. Rules for the whole `bash` tool still work. If you rely
   on command rules, use the team setup in [SETUP.md](SETUP.md#enforce-it-for-a-team).
-- **A hook that does not answer in time.** If the hook does not answer within its time
-  limit (60 s), CoCo 1.2.46 runs the original command on your machine. The hook normally
-  answers in about 50 ms. The team setup has no hook and no such case.
+- **A hook that cannot start in time.** If a hook does not answer within its time limit
+  (60 s), CoCo 1.2.46 runs the original command on your machine, and we found no CoCo
+  setting that makes a hook timeout block the call instead. The hook normally answers in
+  about 50 ms. It reads at most 1 MB of input and blocks the call itself after 10 s, so a
+  slow start, a stalled input or a loaded machine ends with the call blocked. What is left
+  is a `python3` that cannot start within 60 s. When confinement must not depend on a
+  hook, use the team setup: it has no hook and no such case.
 - **A plugin can be switched off by its user.** To enforce the sandbox for a team, see
   [SETUP.md](SETUP.md#enforce-it-for-a-team).
 - **Credentials you give the sandbox** are usable by commands that run there.
