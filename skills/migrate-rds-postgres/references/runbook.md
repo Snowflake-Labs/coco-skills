@@ -26,6 +26,9 @@ restore, maintenance, write tests, and cutover as operator actions in v1.
 Before recommending cutover, require named owners, a recovery plan and usable
 source backup/PITR evidence, application tests, target backup/HA decisions,
 monitoring, and a deadline for aborting within the maintenance window.
+Before fencing writers, have the operator finish preparing the production
+target and confirm the dump and restore identities can connect from the
+migration host.
 
 ## Dump/restore command generation
 

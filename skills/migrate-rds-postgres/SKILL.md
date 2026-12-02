@@ -13,9 +13,8 @@ tools:
   - grep
 prompt: "Assess my live AWS RDS PostgreSQL database for migration to Snowflake Postgres and prepare a rehearsal and validation plan."
 language: en
-status: Published
-author: Artem Logachov
-authors: Artem Logachov
+status: beta
+authors: [Artem Logachov]
 type: community
 categories: [migration, postgres]
 ---

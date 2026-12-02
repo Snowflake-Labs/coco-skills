@@ -1,5 +1,7 @@
 # RDS to Snowflake Postgres assessment and validation
 
+This report covers the checks listed below using the available evidence. Its findings on migration success and data equivalence are advisory.
+
 Remove sections not relevant to the requested task. Fill evidence gaps with
 `not supplied` or `not checked`; never invent results.
 
