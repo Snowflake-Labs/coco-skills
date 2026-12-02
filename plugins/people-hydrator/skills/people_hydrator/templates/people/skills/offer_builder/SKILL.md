@@ -11,7 +11,7 @@ description: >
   [candidate].
   Do NOT use for: candidate-facing offer letters, bulk compensation analysis, or
   summarizing interview feedback alone (use interview_debrief).
-license: Snowflake Skills License. See LICENSE.txt for complete terms
+license: Apache-2.0. See LICENSE for complete terms
 type: snowflake
 language: en
 status: Published

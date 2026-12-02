@@ -68,7 +68,7 @@ If the service creates or modifies data, databases, or tables in a Snowflake acc
 
 ### Licensing
 
-Skills from external contributors must be licensed under Apache 2.0. Place the `LICENSE` file inside the skill folder.
+All skills and plugins must be licensed under Apache 2.0. Place the `LICENSE` file inside the skill folder.
 
 ---
 
@@ -183,7 +183,7 @@ Skills created interactively are saved to `~/.snowflake/cortex/skills/<skill-nam
 
 1. [Fork this repo](https://github.com/Snowflake-Labs/coco-skills/fork) and clone your fork locally
 2. Copy an existing skill folder from `skills/` (see "Starting point" above) into a new folder named your skill's `name` (lowercase, hyphens)
-3. Open `SKILL.md` and fill in all required frontmatter fields, then add a `LICENSE` file (Apache 2.0 for community contributors)
+3. Open `SKILL.md` and fill in all required frontmatter fields, then add a `LICENSE` file (Apache 2.0)
 4. Confirm your skill name is not already used by a bundled skill: run `/skill` in a Cortex Code session to see all skills grouped by location, or inspect `~/.local/share/cortex/<version>/bundled_skills/` directly
 5. Test your skill against your example prompt and confirm the behavior matches what you described
 6. Submit your pull request. You can do this entirely from inside a Cortex Code session:
@@ -212,6 +212,6 @@ Pull requests are reviewed by Snowflake maintainers. We look for:
 - A clear, specific use case with a working example prompt
 - Instructions that reliably produce the intended behavior
 - A fit with [what we accept](#what-we-accept): nothing in the not-accepted categories, clear Snowflake/CoCo specificity, and prompts for third-party services
-- Apache 2.0 licensing for external contributors
+- Apache 2.0 licensing
 - No significant overlap with existing bundled or community skills
 - No credentials, secrets, or proprietary data in the skill files

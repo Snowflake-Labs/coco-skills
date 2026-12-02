@@ -18,8 +18,7 @@ Before submitting, please confirm the following:
 - [ ] `categories` includes at least one relevant tag
 
 ### License
-- [ ] Community contributors: LICENSE is Apache 2.0
-- [ ] Snowflake employees: LICENSE is the Snowflake Skills License
+- [ ] LICENSE is Apache 2.0
 
 ### Testing
 - [ ] I tested this skill in a Cortex Code session against my example prompt

@@ -32,7 +32,7 @@
   ],
   "parent_skill": "manage-zerocopy-sapbdc",
   "author": "Amit Tapas & Kevin Poskitt",
-  "license": "Snowflake Skills License",
+  "license": "Apache-2.0",
   "references": [
     {
       "name": "CSN Interop Specification",

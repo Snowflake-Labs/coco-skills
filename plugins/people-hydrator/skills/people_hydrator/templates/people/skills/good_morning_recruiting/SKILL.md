@@ -14,7 +14,7 @@ description: >
   Do NOT use for: a single candidate's debrief (use interview_debrief),
   workforce headcount (use headcount_insights), or a leader's weekly hiring PDF
   (use hiring_brief).
-license: Snowflake Skills License. See LICENSE.txt for complete terms
+license: Apache-2.0. See LICENSE for complete terms
 type: snowflake
 language: en
 status: Published

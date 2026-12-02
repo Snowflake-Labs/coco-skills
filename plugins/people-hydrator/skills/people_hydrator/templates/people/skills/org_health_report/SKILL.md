@@ -15,7 +15,7 @@ description: >
   Do NOT use for: company-wide headcount sizing (use headcount_insights),
   company-wide attrition trends (use attrition_insights), or evaluating a
   candidate (use interview_debrief).
-license: Snowflake Skills License. See LICENSE.txt for complete terms
+license: Apache-2.0. See LICENSE for complete terms
 type: snowflake
 language: en
 status: Published

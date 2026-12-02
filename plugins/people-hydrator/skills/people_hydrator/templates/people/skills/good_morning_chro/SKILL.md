@@ -9,7 +9,7 @@ description: >
   Do NOT use for: deep attrition, headcount or org health analysis (use
   attrition_insights, headcount_insights or org_health_report), individual
   employee lookups, or compensation analysis.
-license: Snowflake Skills License. See LICENSE.txt for complete terms
+license: Apache-2.0. See LICENSE for complete terms
 type: snowflake
 language: en
 status: Published

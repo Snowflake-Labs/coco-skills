@@ -117,7 +117,7 @@ Plugins in this repo:
 1. **Start from an existing skill** — pick any skill in `skills/` whose shape matches what you're building (e.g. [`rbac`](skills/rbac) for a router skill, [`dcr-v1-to-v2`](skills/dcr-v1-to-v2) for a multi-step pipeline). Copy its folder and rename to your skill's `name`.
 2. **Fill in the frontmatter** — `name`, `title`, `summary`, `description` with triggers, `type` (`community` | `snowflake` | `partner`), and `tools` you'll use.
 3. **Write the body** — Overview, Workflow with numbered steps, Common Mistakes. Aim for under ~500 words; move reference material to `references/<topic>.md`, executable helpers to `scripts/`.
-4. **Pick a license** — Apache 2.0 for community contributors, Snowflake license for employees. The license file lives **inside the skill folder**, not at the repo root.
+4. **Pick a license** — Apache 2.0 for all skills and plugins. The license file lives **inside the skill folder**, not at the repo root.
 5. **Test in CoCo** — load your local skill with `Install the skill at <path>` and run a few sessions against representative tasks.
 6. **Open a PR** — confirm your skill fits [what we accept](CONTRIBUTING.md#what-we-accept), then follow [CONTRIBUTING.md](CONTRIBUTING.md) for the review checklist.
 
@@ -129,7 +129,7 @@ Plugins in this repo:
 skills/
   your-skill-name/
     SKILL.md                   # required
-    LICENSE                    # required (Apache 2.0 or Snowflake license)
+    LICENSE                    # required (Apache 2.0)
     references/                # optional — additional docs loaded on demand
       patterns.md
     scripts/                   # optional — executable helpers (Python, bash)

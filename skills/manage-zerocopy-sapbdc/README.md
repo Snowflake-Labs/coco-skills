@@ -239,7 +239,7 @@ manage-zerocopy-sapbdc/            # Connector lifecycle skill
 │   └── references/
 │       └── type-mapping-sdk.md           # Snowflake → CDS type mapping (SDK-compatible)
 ├── README.md                             # This file
-└── LICENSE                               # Snowflake Skills License
+└── LICENSE                               # Apache 2.0
 ```
 
 ## Key Concepts

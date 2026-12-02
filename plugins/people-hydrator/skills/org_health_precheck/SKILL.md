@@ -12,7 +12,7 @@ description: >
   precheck, org health readiness check, are we ready for org health.
   Do NOT use for: running the org health report itself (use
   org_health_report), or setting skills up on your data (use People Hydrator).
-license: Snowflake Skills License. See LICENSE.txt for complete terms
+license: Apache-2.0. See LICENSE for complete terms
 type: snowflake
 language: en
 status: Published
