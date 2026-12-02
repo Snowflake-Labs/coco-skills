@@ -16,6 +16,8 @@ categories: ["Data Engineering", "ETL"]
 
 # Operate Supaflow pipelines
 
+In local CoCo CLI, route Python source authoring to `build-supaflow-connector` and private Docker agent operations to `manage-supaflow-agent` before hosted onboarding. In Snowsight or cloud sessions, give local CLI instructions without running host probes. Route Snowflake Native App setup to `setup-supaflow-native-app`.
+
 Use the hosted Supaflow MCP tools for Supaflow control-plane workflows. Hosted jobs are picked up by the workspace's eligible private agent or by Supaflow's public agent according to normal platform routing.
 
 ## Workflow
@@ -30,6 +32,12 @@ Use the hosted Supaflow MCP tools for Supaflow control-plane workflows. Hosted j
 8. Catalog reset is an exceptional recovery workflow. After `datasources_reset_catalog`, poll `datasources_catalog_reset_status` until `maintenance_active` is false; the ordinary job can become terminal before pipeline-selection restoration finishes. Then re-read the datasource catalog and affected pipeline selections before continuing.
 9. Retry a read or status call only when the tool result explicitly reports `retryable: true`. Honor `retry_after_ms`, keep retries bounded, and stop on authorization, validation, or not-found errors.
 10. For `pipelines_schema_list`, offsets address the full catalog, including unselected objects. Advance offset by the requested limit while `has_more` is true, even if the selected objects page is empty or shorter than the limit. Do not claim a complete selection until pagination finishes. For full datasource or pipeline inventory traversal, use `sort=id` and `after_id` with the last returned ID until an empty page; this is a live traversal, not a database snapshot.
+
+### Diagnose an existing failed job
+
+Resolve the workspace first. If the job ID is known, use it directly. Otherwise call `jobs_list` with the selected `workspace_id` and `status: "failed"`. When the user names a pipeline, resolve its ID with `pipelines_list` in that workspace and pass it as `pipeline_id`. If several runs match, use their returned identifiers and times to ask which run the user means.
+
+Call `jobs_get` and `jobs_logs` with the selected `workspace_id` and job `id`. Summarize the reported error and any affected objects or metrics actually returned. If the control-plane response gives no cause, say so. A confirmed terminal job needs no further polling or new sync. For private-agent filesystem logs, direct the user to the separate CLI or local stdio MCP on the agent host.
 
 ### Sequential schema pagination
 
