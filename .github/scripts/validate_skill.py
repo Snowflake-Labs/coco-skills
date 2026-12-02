@@ -6,6 +6,30 @@ import os
 from pathlib import Path
 import subprocess
 import sys
+from pathlib import Path
+
+REQUIRED_FIELDS = ["name", "description"]
+RECOMMENDED_FIELDS = ["id", "authors", "type", "status", "categories"]
+VALID_TYPES = ["community", "snowflake"]
+VALID_STATUSES = ["stable", "beta", "draft"]
+
+APACHE_MARKER = "apache license"
+
+
+def get_changed_skill_dirs():
+    """Return skill directories touched in this PR relative to origin/main."""
+    result = subprocess.run(
+        ["git", "diff", "--name-only", "origin/main...HEAD"],
+        capture_output=True,
+        text=True,
+    )
+    changed_files = result.stdout.strip().splitlines()
+    skill_dirs = set()
+    for f in changed_files:
+        parts = Path(f).parts
+        if len(parts) >= 2 and parts[0] == "skills" and parts[1] != "placeholder":
+            skill_dirs.add(Path("skills") / parts[1])
+    return sorted(skill_dirs)
 
 sys.dont_write_bytecode = True
 TRUSTED_ROOT = Path(__file__).resolve().parents[2]

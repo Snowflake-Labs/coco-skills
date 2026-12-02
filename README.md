@@ -5,6 +5,7 @@ This is a curated collection of [Agent Skills](https://agentskills.io) for [Cort
 Each skill is a folder containing a `SKILL.md` that teaches CoCo a workflow, coding standard, or domain-specific best practice. CoCo already ships with 50+ [bundled skills](https://docs.snowflake.com/en/user-guide/cortex-code/bundled-skills) (run `/skill` to browse). The skills here extend that catalog with workflows contributed by Data Superheroes, Snowflake employees, and partners.
 
 - [Install these skills](#install-these-skills)
+- [What belongs in this repo](#what-belongs-in-this-repo)
 - [Skill catalog](#skill-catalog)
 - [Plugins](#plugins)
 - [Authoring a skill](#authoring-a-skill)
@@ -40,6 +41,19 @@ Once installed, invoke a skill by typing `$<skill-name>` followed by your prompt
 
 ---
 
+## What belongs in this repo
+
+This repo is for skills that make the most of CoCo, Snowflake, and the open source projects Snowflake invests in. We look for skills that:
+
+- **Use Snowflake or CoCo directly.** Examples: working with Snowflake features, connecting or migrating data to Snowflake, or supporting Snowflake-backed OSS such as Streamlit, TruLens, and Apache Ossie. General-purpose skills (video editing, social posts, and the like) belong elsewhere, even if they're useful.
+- **Produce a tangible outcome.** A migration, a generated model, a configured integration. Readiness checks and "grading" skills are only accepted case by case, because they are open to interpretation.
+- **Work without hand-holding.** A user should be able to use the result without contacting Snowflake. Some skills need admin privileges; that's fine, but say so up front.
+- **Are honest about third-party services.** If a skill connects to a non-Snowflake service, it must tell the user they need an account with that service and ask before continuing.
+
+We do not distribute skills in legally classified high-risk or high-impact categories on Snowflake's behalf: healthcare or medical/biological data, profiling or social scoring of individuals (including most HR, payroll, and recruiting use cases, and military or law enforcement use), biometric data processing, and automated security checking or exploitation of code. The full criteria are in [CONTRIBUTING.md](CONTRIBUTING.md#what-we-accept).
+
+---
+
 ## Skill catalog
 
 ### Snowflake docs & learning
@@ -48,6 +62,7 @@ Once installed, invoke a skill by typing `$<skill-name>` followed by your prompt
 | Skill                                         | What it does                                                                                                     |
 | --------------------------------------------- | ---------------------------------------------------------------------------------------------------------------- |
 | [`snowflake-docs`](skills/snowflake-docs)     | Answer any Snowflake question by searching official docs via the Cortex Knowledge Extension.                     |
+| [`migrate-snowsql`](skills/migrate-snowsql) | States the migration in the host plan, then rewrites in place only after that plan is approved. Writes migration-plan.md only when the host has no plan mode. |
 | [`quickstart-guide`](skills/quickstart-guide) | Paste a [Snowflake Quickstart](https://quickstarts.snowflake.com) URL and get a guided, interactive walkthrough. |
 
 
@@ -90,7 +105,10 @@ Plugins in this repo:
 
 | Plugin | What it does |
 | --- | --- |
+| [`supaflow`](plugins/supaflow) | Build and manage ETL pipelines and dbt Core workflows through hosted OAuth MCP; set up the Supaflow Native App for execution in Snowflake. Use local CoCo CLI to build Python source connectors and manage private Docker agents. |
 | [`xo`](plugins/xo) | General purpose Data Engineering Harness — automatic cross-session memory and recall, composable workflow stages, and specialised subagents, amongst many other best-practice token-efficient strategies. |
+| [`people-hydrator`](plugins/people-hydrator) | Sets up the bundled People skills (headcount, attrition, recruiting, CHRO briefings, offers, org health) on your own HR data: finds HR tables, checks each skill's data connection, tests against golden cases, and hydrates them. **Internal use only: processes PII and does not obfuscate it; see the plugin README before deploying.** |
+| [`finance-hydrator`](plugins/finance-hydrator) | Assesses your finance data, recommends Accounting, FinOps, and Strategic Finance skills, and generates a customer-specific Finance plugin. **Internal use only: processes PII and does not obfuscate it; see the plugin README before deploying.** |
 
 ---
 
@@ -99,9 +117,9 @@ Plugins in this repo:
 1. **Start from an existing skill** — pick any skill in `skills/` whose shape matches what you're building (e.g. [`rbac`](skills/rbac) for a router skill, [`dcr-v1-to-v2`](skills/dcr-v1-to-v2) for a multi-step pipeline). Copy its folder and rename to your skill's `name`.
 2. **Fill in the frontmatter** — `name`, `title`, `summary`, `description` with triggers, `type` (`community` | `snowflake` | `partner`), and `tools` you'll use.
 3. **Write the body** — Overview, Workflow with numbered steps, Common Mistakes. Aim for under ~500 words; move reference material to `references/<topic>.md`, executable helpers to `scripts/`.
-4. **Pick a license** — Apache 2.0 for community contributors, Snowflake license for employees. The license file lives **inside the skill folder**, not at the repo root.
+4. **Pick a license** — Apache 2.0 for all skills and plugins. The license file lives **inside the skill folder**, not at the repo root.
 5. **Test in CoCo** — load your local skill with `Install the skill at <path>` and run a few sessions against representative tasks.
-6. **Open a PR** — see [CONTRIBUTING.md](CONTRIBUTING.md) for the review checklist.
+6. **Open a PR** — confirm your skill fits [what we accept](CONTRIBUTING.md#what-we-accept), then follow [CONTRIBUTING.md](CONTRIBUTING.md) for the review checklist.
 
 ---
 
@@ -111,7 +129,7 @@ Plugins in this repo:
 skills/
   your-skill-name/
     SKILL.md                   # required
-    LICENSE                    # required (Apache 2.0 or Snowflake license)
+    LICENSE                    # required (Apache 2.0)
     references/                # optional — additional docs loaded on demand
       patterns.md
     scripts/                   # optional — executable helpers (Python, bash)

@@ -20,8 +20,7 @@ Recommended fields and legacy statuses are advisory, not additional requirements
 - [ ] Recommended `status` (`stable`, `beta`, `draft`) and `categories` have been considered; legacy status values warn only
 
 ### License
-- [ ] I reviewed the [license content and human-approval rules](../CONTRIBUTING.md#license-content-and-human-approval); template matching does not prove identity, attribution or legal approval
-- [ ] Community Apache 2.0 / employee Snowflake Skills License applicability has been considered with maintainers
+- [ ] LICENSE is Apache 2.0
 
 ### Testing
 - [ ] I tested this skill in a Cortex Code session against my example prompt

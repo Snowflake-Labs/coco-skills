@@ -3,6 +3,7 @@
 We are thrilled you want to contribute! The Snowflake community is full of people who have figured out clever ways to work with data, build pipelines, and deploy AI applications. This repo is the place to share that expertise so others can load it in seconds. Whether you are packaging a workflow you reach for every day or building something entirely new, this guide covers everything you need to format and submit a skill.
 
 - [Before you start](#before-you-start)
+- [What we accept](#what-we-accept)
 - [Skill format](#skill-format)
 - [Review your skill before submitting](#review-your-skill-before-submitting)
 - [Submit a skill from Cortex Code CLI](#submit-a-skill-from-cortex-code-cli)
@@ -23,6 +24,51 @@ The fastest way to build a skill is to use the bundled `$skill-development` skil
 | Improve or audit an existing skill | `$skill-development audit skill @path/to/SKILL.md` |
 
 You can also create a skill interactively: open a Cortex Code session, run `/skill`, and press `a`.
+
+---
+
+## What we accept
+
+This repo distributes skills on Snowflake's behalf, so we are selective. Check your skill against these criteria before you invest in a PR.
+
+### Not accepted
+
+We do not distribute skills in legally classified **high-risk** or **high-impact** categories:
+
+- **Healthcare:** anything that handles healthcare use cases or processes medical or biological data.
+- **Profiling or social scoring:** anything that evaluates individuals based on their characteristics. This includes military and law enforcement use cases, and most HR, payroll, and recruiting use cases.
+- **Biometric data:** anything that processes biometric data.
+- **Security automation:** automated security checking of code, or exploitation of code vulnerabilities.
+
+### Specificity to CoCo and Snowflake
+
+Skills should not be general purpose. They should use CoCo, Snowflake, and the surrounding ecosystem to the fullest. Good fits include skills that:
+
+- connect a third-party service to a Snowflake service, or give CoCo access to a third-party service;
+- help users connect or migrate to Snowflake;
+- facilitate use of major Snowflake OSS investments such as Streamlit, TruLens, and Apache Ossie.
+
+### Outcomes over evaluations
+
+Prefer skills that produce a tangible result, such as migrating a database into Snowflake or mapping and resolving entities, over skills that grade readiness. Readiness checks can cause prospective users to disqualify themselves. Some are still worth publishing; reviewers decide case by case.
+
+### Self-sufficiency
+
+A user should be able to use a skill's results without contacting a Snowflake sales team or, depending on the skill, an administrator. Skills that need admin privileges to get full value are fine; state the requirement clearly.
+
+### Third-party services
+
+If a skill connects to a non-Snowflake service, it must clearly say that the user needs an account with that service, and the agent must never create an account or connect to one without asking. Instruct the agent to show a prompt like this before continuing:
+
+> This skill requires an account with [SERVICE]. [SERVICE] is not owned by Snowflake and requires a separate sign up here: [URL]. Snowflake does not take responsibility for any actions that happen as a result of using this service.
+
+If the service creates or modifies data, databases, or tables in a Snowflake account (for example through an API-based integration), also ask for confirmation before executing:
+
+> This skill uses [SERVICE], and will create or modify data, databases or tables in your Snowflake account. Snowflake does not take responsibility for the outcome of this action. Type "continue" to continue.
+
+### Licensing
+
+All skills and plugins must be licensed under Apache 2.0. Place the `LICENSE` file inside the skill folder.
 
 ---
 
@@ -137,7 +183,7 @@ Skills created interactively are saved to `~/.snowflake/cortex/skills/<skill-nam
 
 **Steps:**
 
-1. [Fork this repo](https://github.com/Snowflake-Labs/cortex-code-skills/fork) and clone your fork locally
+1. [Fork this repo](https://github.com/Snowflake-Labs/coco-skills/fork) and clone your fork locally
 2. Copy an existing skill folder from `skills/` (see "Starting point" above) into a new folder named your skill's `name` (lowercase, hyphens)
 3. Open `SKILL.md` and fill in `name` and `description`, then review the recommended fields and add a `LICENSE` under the content and human-approval rules above
 4. Confirm your skill name is not already used by a bundled skill: run `/skill` in a Cortex Code session to see all skills grouped by location, or inspect `~/.local/share/cortex/<version>/bundled_skills/` directly
@@ -149,7 +195,7 @@ Skills created interactively are saved to `~/.snowflake/cortex/skills/<skill-nam
    Then open a Cortex Code session in your fork's directory and run:
 
    ```
-   Create a pull request to Snowflake-Labs/cortex-code-skills with my new skill
+   Create a pull request to Snowflake-Labs/coco-skills with my new skill
    ```
 
    Cortex Code will:
@@ -163,9 +209,11 @@ Skills created interactively are saved to `~/.snowflake/cortex/skills/<skill-nam
 
 ## Review criteria
 
-Pull requests are reviewed by the Cortex Code team. We look for:
+Pull requests are reviewed by Snowflake maintainers. We look for:
 
 - A clear, specific use case with a working example prompt
 - Instructions that reliably produce the intended behavior
+- A fit with [what we accept](#what-we-accept): nothing in the not-accepted categories, clear Snowflake/CoCo specificity, and prompts for third-party services
+- Apache 2.0 licensing
 - No significant overlap with existing bundled or community skills
 - No credentials, secrets, or proprietary data in the skill files

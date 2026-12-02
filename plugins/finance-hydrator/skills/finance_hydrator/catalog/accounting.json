@@ -1,0 +1,841 @@
+{
+  "domain": "accounting",
+  "source_plugin": "accounting",
+  "description": "Controller and accounting skills for close, AP, AR, reconciliation, and invoice controls.",
+  "skills": [
+    {
+      "name": "flux_analysis",
+      "source_dir": "skills/flux_analysis",
+      "eval_dir": "evals/flux_analysis",
+      "persona": [
+        "Controller",
+        "Accounting Manager"
+      ],
+      "business_value": "Variance analysis for close cycles.",
+      "triggers": [
+        "run flux",
+        "variance analysis",
+        "month over month variance",
+        "month-end flux",
+        "flux",
+        "close variance"
+      ],
+      "data_needs": [
+        {
+          "key": "accounting.gl.journal_entries",
+          "placeholder": "gl",
+          "required": true,
+          "concepts": [
+            "general ledger",
+            "journal entries",
+            "account balance"
+          ],
+          "grain": [
+            "period",
+            "account"
+          ],
+          "fields": {
+            "period": {
+              "required": true,
+              "aliases": ["period", "fiscal_period", "accounting_period", "posting_period", "period_name", "fiscal_month", "accounting_date", "gl_date", "posting_date", "budat"]
+            },
+            "account": {
+              "required": true,
+              "aliases": ["account", "account_number", "gl_account", "gl_account_number", "ledger_account", "natural_account", "account_code", "account_id", "main_account", "hkont"]
+            },
+            "amount": {
+              "required": true,
+              "aliases": ["amount", "net_amount", "ledger_debit_minus_credit", "debit_minus_credit", "functional_amount", "amount_usd", "amount_functional", "accounted_amount", "amount_in_company_code_currency", "wrbtr"]
+            },
+            "account_type": {
+              "required": false,
+              "affects_readiness": false,
+              "aliases": ["account_type", "account_category", "account_class", "gl_account_type", "financial_statement_type", "account_classification"]
+            }
+          }
+        },
+        {
+          "key": "accounting.calendar.fiscal_periods",
+          "placeholder": "calendar",
+          "required": false,
+          "concepts": [
+            "fiscal calendar",
+            "accounting period",
+            "close period"
+          ],
+          "grain": [
+            "period"
+          ],
+          "fields": {
+            "period": {
+              "required": true,
+              "aliases": ["period", "fiscal_period", "accounting_period", "posting_period", "period_name", "fiscal_month", "accounting_date", "gl_date", "posting_date"],
+              "placeholder": "cal_period"
+            },
+            "period_start": {
+              "required": false,
+              "aliases": ["period_start", "start_date", "period_start_date", "fiscal_month_start"]
+            },
+            "period_end": {
+              "required": false,
+              "aliases": ["period_end", "end_date", "period_end_date", "fiscal_month_end"]
+            }
+          }
+        },
+        {
+          "key": "accounting.gl.balance_sheet_balances",
+          "placeholder": "bs",
+          "required": false,
+          "affects_readiness": false,
+          "concepts": [
+            "balance sheet balances",
+            "period-end balance",
+            "trial balance"
+          ],
+          "grain": [
+            "balance_date",
+            "account"
+          ],
+          "fields": {
+            "balance_date": {
+              "required": true,
+              "placeholder": "bs_date",
+              "aliases": ["balance_date", "period_end_date", "as_of_date", "snapshot_date", "period_end", "effective_date"]
+            },
+            "account": {
+              "required": true,
+              "placeholder": "bs_account",
+              "aliases": ["account", "account_number", "gl_account", "gl_account_number", "ledger_account", "natural_account", "account_code", "account_id", "main_account", "hkont"]
+            },
+            "amount": {
+              "required": true,
+              "placeholder": "bs_amount",
+              "aliases": ["ending_balance", "closing_balance", "period_end_balance", "balance", "amount", "balance_amount"]
+            }
+          }
+        }
+      ],
+      "settings": {
+        "natural_sign": "credit_negative"
+      },
+      "runtime_placeholders": [
+        "dims"
+      ],
+      "finance_subdepartments": [
+        "controller"
+      ],
+      "jobs_to_be_done": [
+        "explain period-over-period GL variance",
+        "run close-cycle flux analysis",
+        "identify material account balance changes",
+        "month-end flux",
+        "flux",
+        "close variance"
+      ],
+      "source_system_hints": [
+        "ERP",
+        "NetSuite",
+        "SAP",
+        "Oracle"
+      ],
+      "workflow_cadence": [
+        "monthly_close",
+        "quarterly_close"
+      ],
+      "supported_emitters": [
+        "skill_plugin"
+      ],
+      "context_queries": {
+        "accounting.gl.journal_entries": "official production data for general ledger, journal entries, account balance; grain: period, account; required fields: period, account, amount",
+        "accounting.calendar.fiscal_periods": "optional official data for fiscal calendar, accounting period, close period; grain: period; required fields: period; optional fields: period_start, period_end",
+        "accounting.gl.balance_sheet_balances": "optional official data for balance sheet period-end balances; grain: balance_date, account; required fields: balance_date, account, amount"
+      }
+    },
+    {
+      "name": "accounts_payable_pulse",
+      "source_dir": "skills/accounts_payable_pulse",
+      "eval_dir": "evals/accounts_payable_pulse",
+      "persona": [
+        "AP Manager",
+        "Controller"
+      ],
+      "business_value": "AP health dashboard and invoice lookup.",
+      "triggers": [
+        "AP pulse",
+        "AP health",
+        "invoice status",
+        "AP aging",
+        "payables aging"
+      ],
+      "data_needs": [
+        {
+          "key": "accounting.ap.invoice_header",
+          "placeholder": "invoice_header",
+          "required": true,
+          "concepts": [
+            "invoice header",
+            "payables ledger",
+            "AP transaction"
+          ],
+          "grain": [
+            "invoice_id"
+          ],
+          "fields": {
+            "invoice_id": {
+              "required": true,
+              "aliases": ["invoice_id", "invoice_number", "document_number", "invoice_document_number", "transaction_id", "bill_id", "internal_id", "document_no", "belnr"]
+            },
+            "supplier": {
+              "required": true,
+              "aliases": ["supplier", "supplier_name", "vendor", "vendor_name", "payee", "payee_name"]
+            },
+            "invoice_amount": {
+              "required": true,
+              "aliases": ["invoice_amount", "total_amount", "gross_amount", "invoice_total", "total_invoice_amount", "amount", "amount_usd", "invoice_amt"]
+            },
+            "invoice_status": {
+              "required": true,
+              "aliases": ["invoice_status", "status", "approval_status", "payment_status", "document_status", "invoice_state"]
+            },
+            "invoice_date": {
+              "required": false,
+              "aliases": ["invoice_date", "document_date", "bill_date", "transaction_date", "trandate"]
+            },
+            "due_date": {
+              "required": false,
+              "aliases": ["due_date", "payment_due_date", "net_due_date", "invoice_due_date", "duedate"]
+            },
+            "open_amount": {
+              "required": false,
+              "aliases": ["open_amount", "amount_remaining", "amount_due_remaining", "balance", "balance_due", "remaining_amount", "outstanding_amount", "amount_unpaid"]
+            },
+            "supplier_id": {
+              "required": false,
+              "affects_readiness": false,
+              "aliases": ["supplier_id", "vendor_id", "supplier_number", "vendor_number", "vendor_account", "lifnr", "vendor_site_id", "supplier_reference_id"]
+            },
+            "amount_paid": {
+              "required": false,
+              "affects_readiness": false,
+              "aliases": ["amount_paid", "paid_amount", "amount_applied", "payment_amount_applied", "total_paid"]
+            },
+            "currency": {
+              "required": false,
+              "affects_readiness": false,
+              "aliases": ["currency", "currency_code", "transaction_currency", "invoice_currency", "waers"]
+            },
+            "intercompany_flag": {
+              "required": false,
+              "affects_readiness": false,
+              "aliases": ["intercompany_flag", "is_intercompany", "intercompany", "ic_flag"]
+            }
+          }
+        }
+      ],
+      "finance_subdepartments": [
+        "ap_ar",
+        "controller"
+      ],
+      "jobs_to_be_done": [
+        "monitor AP health",
+        "lookup supplier invoice status",
+        "prioritize overdue invoices",
+        "AP aging",
+        "payables aging"
+      ],
+      "source_system_hints": [
+        "ERP",
+        "NetSuite",
+        "SAP",
+        "Oracle",
+        "Coupa"
+      ],
+      "workflow_cadence": [
+        "daily",
+        "weekly_close"
+      ],
+      "supported_emitters": [
+        "skill_plugin"
+      ],
+      "context_queries": {
+        "accounting.ap.invoice_header": "official production data for invoice header, payables ledger, AP transaction; grain: invoice_id; required fields: invoice_id, supplier, invoice_amount, invoice_status; optional fields: invoice_date, due_date, open_amount"
+      },
+      "settings": {
+        "excluded_statuses": "'VOID', 'CANCELLED'"
+      }
+    },
+    {
+      "name": "ar_tracker",
+      "source_dir": "skills/ar_tracker",
+      "eval_dir": "evals/ar_tracker",
+      "persona": [
+        "AR Manager",
+        "Controller",
+        "Collections Lead"
+      ],
+      "business_value": "AR health, DSO, aging, and overdue account prioritization.",
+      "triggers": [
+        "AR health",
+        "DSO",
+        "overdue accounts",
+        "AR tracker",
+        "AR aging"
+      ],
+      "data_needs": [
+        {
+          "key": "accounting.ar.aging",
+          "placeholder": "ar",
+          "required": true,
+          "concepts": [
+            "AR aging",
+            "receivables",
+            "overdue invoice"
+          ],
+          "grain": [
+            "customer_id",
+            "invoice_id"
+          ],
+          "fields": {
+            "customer_id": {
+              "required": true,
+              "aliases": ["customer_id", "customer_number", "customer_account_id", "customer_account_number", "bill_to_customer_id", "cust_account_id", "kunnr", "account_id", "bill_to"]
+            },
+            "invoice_id": {
+              "required": true,
+              "aliases": ["invoice_id", "invoice_number", "document_number", "transaction_number", "trx_number", "document_no", "belnr"]
+            },
+            "due_date": {
+              "required": true,
+              "aliases": ["due_date", "payment_due_date", "net_due_date", "invoice_due_date", "duedate"]
+            },
+            "balance": {
+              "required": true,
+              "aliases": ["balance", "open_amount", "amount_remaining", "amount_due_remaining", "remaining_amount", "outstanding_amount", "open_balance", "balance_due"]
+            },
+            "customer": {
+              "required": false,
+              "aliases": ["customer", "customer_name", "account_name", "bill_to_customer_name"]
+            },
+            "currency": {
+              "required": false,
+              "affects_readiness": false,
+              "aliases": ["currency", "currency_code", "transaction_currency", "invoice_currency", "waers"]
+            },
+            "invoice_status": {
+              "required": false,
+              "affects_readiness": false,
+              "aliases": ["invoice_status", "status", "payment_status", "transaction_status", "document_status"]
+            }
+          }
+        },
+        {
+          "key": "accounting.ar.disputes",
+          "placeholder": "dispute",
+          "required": false,
+          "affects_readiness": false,
+          "concepts": [
+            "AR disputes",
+            "customer dispute",
+            "deduction"
+          ],
+          "grain": [
+            "dispute_id"
+          ],
+          "fields": {
+            "dispute_amount": {
+              "required": true,
+              "aliases": ["dispute_amount", "disputed_amount", "amount", "deduction_amount"]
+            },
+            "dispute_sla_date": {
+              "required": false,
+              "aliases": ["dispute_sla_date", "sla_date", "resolution_due_date", "target_resolution_date"]
+            }
+          }
+        },
+        {
+          "key": "accounting.calendar.business_days",
+          "placeholder": "calendar",
+          "required": false,
+          "affects_readiness": false,
+          "concepts": [
+            "holiday calendar",
+            "business day calendar",
+            "working days"
+          ],
+          "grain": [
+            "calendar_date"
+          ],
+          "fields": {
+            "calendar_date": {
+              "required": true,
+              "aliases": ["calendar_date", "date", "cal_date", "day_date"]
+            },
+            "is_business_day": {
+              "required": true,
+              "aliases": ["is_business_day", "is_working_day", "business_day_flag", "is_workday"]
+            }
+          }
+        }
+      ],
+      "finance_subdepartments": [
+        "ap_ar",
+        "controller"
+      ],
+      "jobs_to_be_done": [
+        "monitor AR aging",
+        "prioritize overdue customer invoices",
+        "track DSO and collections risk",
+        "AR aging",
+        "DSO"
+      ],
+      "source_system_hints": [
+        "ERP",
+        "NetSuite",
+        "SAP",
+        "Oracle",
+        "Billing"
+      ],
+      "workflow_cadence": [
+        "daily",
+        "weekly_close"
+      ],
+      "supported_emitters": [
+        "skill_plugin"
+      ],
+      "context_queries": {
+        "accounting.ar.aging": "official production data for AR aging, receivables, overdue invoice; grain: customer_id, invoice_id; required fields: customer_id, invoice_id, due_date, balance; optional fields: customer",
+        "accounting.ar.disputes": "optional official data for open AR disputes; grain: dispute_id; required fields: dispute_amount; optional fields: dispute_sla_date",
+        "accounting.calendar.business_days": "optional official holiday / business-day calendar; grain: calendar_date; required fields: calendar_date, is_business_day"
+      },
+      "settings": {
+        "excluded_statuses": "'VOID', 'CANCELLED'"
+      }
+    },
+    {
+      "name": "duplicate_invoice_check",
+      "source_dir": "skills/duplicate_invoice_check",
+      "eval_dir": "evals/duplicate_invoice_check",
+      "persona": [
+        "AP Manager",
+        "Controller"
+      ],
+      "business_value": "Duplicate supplier invoice detection.",
+      "triggers": [
+        "duplicate invoice",
+        "overpayment risk",
+        "invoice fraud",
+        "duplicate invoices",
+        "duplicate payments"
+      ],
+      "data_needs": [
+        {
+          "key": "accounting.ap.invoice_header",
+          "placeholder": "invoice_header",
+          "required": true,
+          "concepts": [
+            "invoice header",
+            "supplier invoice",
+            "vendor invoice reference"
+          ],
+          "grain": [
+            "supplier_id",
+            "vendor_invoice_reference"
+          ],
+          "fields": {
+            "supplier_id": {
+              "required": true,
+              "aliases": ["supplier_id", "vendor_id", "supplier_number", "vendor_number", "vendor_account", "lifnr", "vendor_site_id", "supplier_reference_id"]
+            },
+            "vendor_invoice_reference": {
+              "required": true,
+              "aliases": ["vendor_invoice_reference", "supplier_invoice_number", "vendor_invoice_number", "supplier_invoice_reference", "bill_number", "external_invoice_number", "external_document_number", "invoice_reference", "reference_number", "invoice_num", "xblnr"]
+            },
+            "invoice_amount": {
+              "required": true,
+              "aliases": ["invoice_amount", "total_amount", "gross_amount", "invoice_total", "total_invoice_amount", "amount", "amount_usd", "invoice_amt"]
+            },
+            "invoice_date": {
+              "required": true,
+              "aliases": ["invoice_date", "document_date", "bill_date", "transaction_date", "trandate"]
+            },
+            "supplier": {
+              "required": false,
+              "aliases": ["supplier", "supplier_name", "vendor", "vendor_name", "payee", "payee_name"]
+            },
+            "invoice_id": {
+              "required": false,
+              "aliases": ["invoice_id", "invoice_number", "document_number", "invoice_document_number", "transaction_id", "bill_id", "internal_id", "document_no", "belnr"]
+            },
+            "invoice_status": {
+              "required": false,
+              "aliases": ["invoice_status", "status", "approval_status", "payment_status", "document_status", "invoice_state"]
+            },
+            "currency": {
+              "required": false,
+              "affects_readiness": false,
+              "aliases": ["currency", "currency_code", "transaction_currency", "invoice_currency", "waers"]
+            },
+            "intercompany_flag": {
+              "required": false,
+              "affects_readiness": false,
+              "aliases": ["intercompany_flag", "is_intercompany", "intercompany", "ic_flag"]
+            },
+            "received_date": {
+              "required": false,
+              "affects_readiness": false,
+              "aliases": ["received_date", "date_received", "receipt_date", "entered_date", "created_date"]
+            }
+          }
+        },
+        {
+          "key": "accounting.ap.invoice_lines",
+          "placeholder": "invoice_line",
+          "required": false,
+          "affects_readiness": false,
+          "concepts": [
+            "invoice lines",
+            "invoice line items",
+            "PO match"
+          ],
+          "grain": [
+            "invoice_id",
+            "line_number"
+          ],
+          "fields": {
+            "invoice_id": {
+              "required": true,
+              "placeholder": "line_invoice_id",
+              "aliases": ["invoice_id", "invoice_number", "document_number", "invoice_document_number", "transaction_id", "bill_id", "internal_id", "document_no", "belnr"]
+            },
+            "po_reference": {
+              "required": true,
+              "aliases": ["po_reference", "po_number", "purchase_order", "purchase_order_number", "po_id", "ebeln"]
+            }
+          }
+        }
+      ],
+      "finance_subdepartments": [
+        "ap_ar",
+        "controller"
+      ],
+      "jobs_to_be_done": [
+        "detect duplicate invoices",
+        "reduce overpayment risk",
+        "review invoice fraud signals",
+        "duplicate invoices",
+        "duplicate payments"
+      ],
+      "source_system_hints": [
+        "ERP",
+        "NetSuite",
+        "SAP",
+        "Oracle",
+        "Coupa"
+      ],
+      "workflow_cadence": [
+        "daily",
+        "weekly_close"
+      ],
+      "supported_emitters": [
+        "skill_plugin"
+      ],
+      "context_queries": {
+        "accounting.ap.invoice_header": "official production data for invoice header, supplier invoice, vendor invoice reference; grain: supplier_id, vendor_invoice_reference; required fields: supplier_id, vendor_invoice_reference, invoice_amount, invoice_date; optional fields: supplier, invoice_id, invoice_status",
+        "accounting.ap.invoice_lines": "optional official data for AP invoice lines with PO references; grain: invoice_id, line_number; required fields: invoice_id, po_reference"
+      },
+      "settings": {
+        "excluded_statuses": "'VOID', 'CANCELLED', 'REVERSED'"
+      }
+    },
+    {
+      "name": "good_morning_collector",
+      "source_dir": "skills/good_morning_collector",
+      "eval_dir": "evals/good_morning_collector",
+      "persona": [
+        "AR Collector",
+        "Collections Lead"
+      ],
+      "business_value": "Daily collector portfolio prioritization.",
+      "triggers": [
+        "good morning collector",
+        "my portfolio",
+        "collection priorities"
+      ],
+      "data_needs": [
+        {
+          "key": "accounting.ar.collector_portfolio",
+          "placeholder": "ar",
+          "required": true,
+          "unsafe_scoping_columns": [
+            "collector_id"
+          ],
+          "concepts": [
+            "AR aging",
+            "collector assignment",
+            "customer balance"
+          ],
+          "grain": [
+            "collector_id",
+            "customer_id"
+          ],
+          "fields": {
+            "collector_id": {
+              "required": true,
+              "aliases": ["collector_id", "collector", "collector_name", "collector_email", "assigned_collector", "collections_owner"]
+            },
+            "customer_id": {
+              "required": true,
+              "aliases": ["customer_id", "customer_number", "customer_account_id", "customer_account_number", "bill_to_customer_id", "cust_account_id", "kunnr", "account_id", "bill_to"]
+            },
+            "balance": {
+              "required": true,
+              "aliases": ["balance", "open_amount", "amount_remaining", "amount_due_remaining", "remaining_amount", "outstanding_amount", "open_balance", "balance_due"]
+            },
+            "aging_bucket": {
+              "required": false,
+              "aliases": ["aging_bucket", "aging_category", "days_past_due_bucket", "aging_band"]
+            },
+            "due_date": {
+              "required": false,
+              "affects_readiness": false,
+              "aliases": ["due_date", "payment_due_date", "net_due_date", "invoice_due_date", "duedate"]
+            },
+            "customer": {
+              "required": false,
+              "affects_readiness": false,
+              "aliases": ["customer", "customer_name", "account_name", "bill_to_customer_name"]
+            },
+            "currency": {
+              "required": false,
+              "affects_readiness": false,
+              "aliases": ["currency", "currency_code", "transaction_currency", "invoice_currency", "waers"]
+            },
+            "last_contact_date": {
+              "required": false,
+              "affects_readiness": false,
+              "aliases": ["last_contact_date", "last_contacted", "last_activity_date", "last_touch_date", "last_contact"]
+            }
+          }
+        }
+      ],
+      "finance_subdepartments": [
+        "ap_ar"
+      ],
+      "jobs_to_be_done": [
+        "prioritize collector portfolio",
+        "find highest-risk overdue accounts",
+        "start daily collections work"
+      ],
+      "source_system_hints": [
+        "ERP",
+        "Billing",
+        "NetSuite",
+        "SAP",
+        "Oracle"
+      ],
+      "workflow_cadence": [
+        "daily"
+      ],
+      "supported_emitters": [
+        "skill_plugin"
+      ],
+      "context_queries": {
+        "accounting.ar.collector_portfolio": "official production data for AR aging, collector assignment, customer balance; grain: collector_id, customer_id; required fields: collector_id, customer_id, balance; optional fields: aging_bucket"
+      }
+    },
+    {
+      "name": "recon_analysis",
+      "source_dir": "skills/recon_analysis",
+      "eval_dir": "evals/recon_analysis",
+      "persona": [
+        "Controller",
+        "Accounting Manager",
+        "AR Manager",
+        "Operations Analyst"
+      ],
+      "business_value": "Compare two datasets, classify breaks with root-cause commentary, and validate reconciliation output.",
+      "triggers": [
+        "recon",
+        "reconciliation",
+        "compare data",
+        "find discrepancies",
+        "data matching",
+        "run recon",
+        "build recon profile",
+        "create reconciliation",
+        "discrepancy report",
+        "break analysis"
+      ],
+      "data_needs": [
+        {
+          "key": "accounting.recon.profile_store",
+          "placeholder": "profile_store",
+          "required": true,
+          "concepts": [
+            "reconciliation profile",
+            "recon configuration",
+            "reconciliation setup",
+            "profile persistence",
+            "recon profile store"
+          ],
+          "grain": [
+            "profile_name"
+          ],
+          "fields": {
+            "profile_name": {
+              "required": true,
+              "aliases": ["profile_name", "name", "recon_name", "config_name", "reconciliation_name", "profile"]
+            },
+            "owner": {
+              "required": true,
+              "aliases": ["owner", "created_by", "user_id", "profile_owner", "created_user", "username"]
+            },
+            "settings": {
+              "required": true,
+              "aliases": ["settings", "config", "configuration", "payload", "profile_config", "settings_json", "configuration_json", "recon_config"]
+            },
+            "visibility": {
+              "required": false,
+              "aliases": ["visibility", "is_public", "access_level", "share_type", "access"]
+            },
+            "updated_at": {
+              "required": false,
+              "aliases": ["updated_at", "last_updated", "modified_at", "updated_timestamp", "last_modified", "update_time"]
+            }
+          }
+        },
+        {
+          "key": "accounting.recon.category_rules",
+          "placeholder": "category_rules",
+          "required": false,
+          "concepts": [
+            "recon category rules",
+            "break classification",
+            "discrepancy categories",
+            "recon taxonomy",
+            "break category config"
+          ],
+          "grain": [
+            "rule_priority"
+          ],
+          "fields": {
+            "rule_priority": {
+              "required": true,
+              "aliases": ["rule_priority", "priority", "rule_order", "sort_order", "rule_sequence"]
+            },
+            "category": {
+              "required": true,
+              "aliases": ["category", "category_label", "break_type", "discrepancy_type", "break_category"]
+            },
+            "condition": {
+              "required": true,
+              "aliases": ["condition", "matching_condition", "rule_condition", "pattern", "match_pattern"]
+            },
+            "comment_template": {
+              "required": false,
+              "aliases": ["comment_template", "reason_template", "comment", "template", "reason_text"]
+            }
+          }
+        },
+        {
+          "key": "accounting.calendar.fiscal_periods",
+          "placeholder": "calendar",
+          "required": false,
+          "concepts": [
+            "fiscal calendar",
+            "accounting period",
+            "close period"
+          ],
+          "grain": [
+            "period"
+          ],
+          "fields": {
+            "period": {
+              "required": true,
+              "aliases": ["period", "fiscal_month", "fiscal_period", "period_name", "accounting_period", "FISCAL_MONTH"]
+            },
+            "period_start": {
+              "required": false,
+              "aliases": ["period_start", "start_date", "period_start_date", "fiscal_month_start", "FISCAL_MONTH_START"]
+            },
+            "period_end": {
+              "required": false,
+              "aliases": ["period_end", "end_date", "period_end_date", "fiscal_month_end", "FISCAL_MONTH_END"]
+            }
+          }
+        },
+        {
+          "key": "accounting.recon.result_store",
+          "placeholder": "result_store",
+          "required": false,
+          "concepts": [
+            "recon results",
+            "reconciliation history",
+            "prior recon runs",
+            "recon run log"
+          ],
+          "grain": [
+            "profile_name",
+            "run_date"
+          ],
+          "fields": {
+            "profile_name": {
+              "required": true,
+              "aliases": ["profile_name", "name", "recon_name"],
+              "placeholder": "result_profile_name"
+            },
+            "run_date": {
+              "required": true,
+              "aliases": ["run_date", "run_timestamp", "executed_at", "recon_date", "run_time"]
+            },
+            "match_rate": {
+              "required": false,
+              "aliases": ["match_rate", "match_pct", "pct_matched", "reconciliation_rate", "match_percentage"]
+            }
+          }
+        }
+      ],
+      "finance_subdepartments": [
+        "controller",
+        "ap_ar"
+      ],
+      "jobs_to_be_done": [
+        "compare two datasets and find discrepancies",
+        "build and save a reconciliation profile",
+        "classify breaks with root-cause commentary",
+        "validate reconciliation output integrity",
+        "reconciliation"
+      ],
+      "source_system_hints": [
+        "ERP",
+        "NetSuite",
+        "SAP",
+        "Oracle",
+        "Workday",
+        "Coupa",
+        "Salesforce"
+      ],
+      "workflow_cadence": [
+        "monthly_close",
+        "daily",
+        "ad_hoc"
+      ],
+      "supported_emitters": [
+        "skill_plugin"
+      ],
+      "context_queries": {
+        "accounting.recon.profile_store": "stored procedure or table for reconciliation profile persistence; grain: profile_name (latest version per profile); required fields: profile_name, owner, settings (JSON payload); optional fields: visibility, updated_at. May be a stored procedure (CALL) or a table (SELECT).",
+        "accounting.recon.category_rules": "optional table of break classification rules mapping discrepancy patterns to typed categories with comment templates; grain: rule_priority; required fields: rule_priority, category, condition; optional fields: comment_template",
+        "accounting.calendar.fiscal_periods": "optional fiscal calendar reference for date-scoped reconciliations; grain: period; required fields: period; optional fields: period_start, period_end",
+        "accounting.recon.result_store": "optional table of historical reconciliation run results for reasonableness checks; grain: profile_name + run_date; required fields: profile_name, run_date; optional fields: match_rate"
+      },
+      "runtime_placeholders": [
+        "source1",
+        "source2",
+        "source1_filters",
+        "source2_filters",
+        "key"
+      ]
+    }
+  ]
+}
