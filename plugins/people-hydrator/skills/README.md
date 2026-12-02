@@ -20,4 +20,4 @@ Each skill's tests (`eval_plan.md` and `golden_cases.md`) are in `plugins/people
 ## License
 
 Copyright (c) Snowflake Inc. All rights reserved.
-Licensed under the Snowflake Skills License [LICENSE.txt](../../LICENSE.txt).
+Licensed under the Apache License 2.0 [LICENSE](../../LICENSE).

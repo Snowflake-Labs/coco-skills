@@ -12,4 +12,4 @@ People Hydrator includes the same files, so it can run them on your data during 
 ## License
 
 Copyright (c) Snowflake Inc. All rights reserved.
-Licensed under the Snowflake Skills License [LICENSE.txt](../../LICENSE.txt).
+Licensed under the Apache License 2.0 [LICENSE](../../LICENSE).

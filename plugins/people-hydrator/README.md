@@ -99,4 +99,4 @@ These safeguards cover the setup process. For what hydrated skills return, see [
 ## License
 
 Copyright (c) Snowflake Inc. All rights reserved.
-Licensed under the Snowflake Skills License [LICENSE.txt](LICENSE.txt).
+Licensed under the Apache License 2.0 [LICENSE](LICENSE).

@@ -14,7 +14,7 @@ data_domain: "earnings preparation, financial summary packaging, guidance vs act
 mcp_optional: [web_search]
 created_date: 2026-06-08
 version: 1.2.0
-license: Snowflake Skills License. See LICENSE.txt for complete terms
+license: Apache-2.0. See LICENSE for complete terms
 type: snowflake
 language: en
 status: Published

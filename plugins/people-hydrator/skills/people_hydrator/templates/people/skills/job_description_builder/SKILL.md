@@ -12,7 +12,7 @@ description: >
   Do NOT use for: interview feedback (use interview_debrief), offer
   justification (use offer_builder), or recruiting metrics (use
   good_morning_recruiting).
-license: Snowflake Skills License. See LICENSE.txt for complete terms
+license: Apache-2.0. See LICENSE for complete terms
 type: snowflake
 language: en
 status: Published

@@ -6,7 +6,7 @@ description: >
   budget, forecast, COGS, or revenue skills for a customer. Assesses available data,
   recommends the best-fit finance skills, generates a plugin, validates
   bindings, and gives activation instructions.
-license: Snowflake Skills License. See LICENSE.txt for complete terms
+license: Apache-2.0. See LICENSE for complete terms
 type: snowflake
 language: en
 status: Published

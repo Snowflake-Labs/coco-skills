@@ -20,7 +20,6 @@ VALID_TYPES = ["community", "snowflake"]
 VALID_STATUSES = ["stable", "beta", "draft"]
 
 APACHE_MARKER = "apache license"
-SNOWFLAKE_MARKER = "snowflake skills license"
 
 
 def get_changed_skill_dirs():
@@ -121,18 +120,8 @@ def validate_skill(skill_dir):
         errors.append("Missing LICENSE file")
     else:
         license_content = license_file.read_text(encoding="utf-8").lower()
-        if APACHE_MARKER not in license_content and SNOWFLAKE_MARKER not in license_content:
-            errors.append(
-                "LICENSE must be either Apache 2.0 (community skills) or the Snowflake Skills License (Snowflake employee skills)"
-            )
-
-        # Snowflake email authors must use the Snowflake Skills License
-        fm_authors = frontmatter.get("authors", "") if frontmatter else ""
-        has_snowflake_email = bool(re.search(r"@snowflake\.com", fm_authors, re.IGNORECASE))
-        if has_snowflake_email and SNOWFLAKE_MARKER not in license_content:
-            errors.append(
-                "Authors with a @snowflake.com email must use the Snowflake Skills License, not Apache 2.0"
-            )
+        if APACHE_MARKER not in license_content:
+            errors.append("LICENSE must be the Apache License, Version 2.0")
 
     return errors, warnings
 

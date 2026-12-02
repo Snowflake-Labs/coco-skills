@@ -12,7 +12,7 @@ description: >
   Do NOT use for: headcount counts or trends (use headcount_insights), a
   leader's full org health or performance outcomes (use org_health_report), or
   recruiting pipeline metrics (use good_morning_recruiting).
-license: Snowflake Skills License. See LICENSE.txt for complete terms
+license: Apache-2.0. See LICENSE for complete terms
 type: snowflake
 language: en
 status: Published

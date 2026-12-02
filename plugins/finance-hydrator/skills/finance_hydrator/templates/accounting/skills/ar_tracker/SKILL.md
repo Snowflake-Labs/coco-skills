@@ -10,7 +10,7 @@ dehydrated: true
 data_domain: "accounts receivable, AR aging, invoices, payments, collections, DSO, overdue accounts, disputes, payment plans, bad debt"
 created_date: 2026-05-28
 version: 0.1.0
-license: Snowflake Skills License. See LICENSE.txt for complete terms
+license: Apache-2.0. See LICENSE for complete terms
 type: snowflake
 language: en
 status: Published

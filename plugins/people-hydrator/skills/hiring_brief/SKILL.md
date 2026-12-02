@@ -13,7 +13,7 @@ description: >
   weekly recruiting summary, hiring update for [leader name].
   Do NOT use for: live recruiting metrics (use good_morning_recruiting) or
   headcount trend analysis (use headcount_insights).
-license: Snowflake Skills License. See LICENSE.txt for complete terms
+license: Apache-2.0. See LICENSE for complete terms
 type: snowflake
 language: en
 status: Published

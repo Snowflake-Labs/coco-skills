@@ -11,7 +11,7 @@ description: >
   Do NOT use for: offer or compensation justification (use offer_builder),
   recruiting pipeline reporting (use good_morning_recruiting), or writing job
   descriptions (use job_description_builder).
-license: Snowflake Skills License. See LICENSE.txt for complete terms
+license: Apache-2.0. See LICENSE for complete terms
 type: snowflake
 language: en
 status: Published
