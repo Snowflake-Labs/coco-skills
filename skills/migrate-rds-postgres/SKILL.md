@@ -106,8 +106,10 @@ Do not claim that Snowflake Postgres lacks logical replication.
 ### 4. Validate a rehearsal or migration
 
 Read [validation.md](references/validation.md). Establish a comparable baseline
-before interpreting counts or content comparisons. Agree on resource budgets
-before full scans of a live database. Report mismatches and evidence gaps;
+before interpreting counts or content comparisons. Use
+[validate.sql](scripts/validate.sql) as the comparison collector on both sides
+(read-only but it scans data, so agree resource budgets before running it on
+a live database). Report mismatches and evidence gaps;
 do not repair them automatically or repeat failed scans without addressing
 the cause. Operator-run application writes belong after baseline comparisons.
 
