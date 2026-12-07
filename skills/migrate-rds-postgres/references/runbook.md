@@ -62,6 +62,48 @@ tablespaces require explicit target equivalents; they are not verified by the
 archive restore. The full dump covers only one database, not cluster globals.
 Do not replay RDS managed roles or blanket `pg_dumpall` output into the target.
 
+Client and role prerequisites (record the results in the run manifest):
+
+- Run `pg_dump`/`pg_restore` from a client whose major version is at least the
+  source server's (`pg_dump` refuses an older client) and at least the target's
+  where practical; check `pg_dump --version` against `SHOW server_version` on
+  both. A mismatched host client is the usual cause. Use a matching container or
+  package rather than the host default.
+- Restore from an archive file, not stdin: parallel restore (`--jobs`) requires
+  a seekable file, and a retained file is needed for reruns and checksums. Copy
+  the archive into the restore environment and verify its checksum there.
+- The defaults above skip owners and ACLs, so no source roles are needed to
+  restore. If you drop `--no-privileges` (or restore a dump containing `GRANT`/
+  `ALTER ... OWNER`), every referenced role must already exist on the target or
+  `--exit-on-error` aborts the restore. List referenced roles with
+  `pg_restore --list` plus the source `aclexplode`/owner inventory, and have the
+  operator create the approved target roles before restoring.
+- Build an explicit mapping table (source role -> target role, owner, grants,
+  default privileges) from the inventory, review it, and apply it after the
+  restore. It is not produced by `pg_restore`, and the validation collector
+  compares grants/owners only after that mapping.
+
+Capacity preflight (operator, before the dump; record figures in the run manifest).
+A disk-full error mid-run leaves a partial archive or target: discard it and
+rerun on a fresh target after fixing capacity, never resume or patch it.
+
+- **Archive:** free space on the archive volume at least the source
+  `pg_database_size()` as an upper bound (compressed custom-format archives are
+  usually smaller, but measure in the rehearsal). Dump and restore hosts both need
+  it if the file is copied.
+- **Target data:** free space at least the source database size plus headroom
+  for index builds, `maintenance_work_mem` spills, and WAL up to `max_wal_size`
+  (plan roughly 1.5x to 2x the source size until the rehearsal measures it).
+- **Validation:** `validate.sql` sorts per key range and may spill; budget
+  temp space on both sides (set `temp_file_limit` where permitted) and a
+  nonzero exit from a spill or disk-full error means incomplete, never a pass.
+- **Containers and VMs:** check the filesystem the database actually writes to,
+  not the host disk. For Docker use `docker system df` and `df -h` inside the
+  container; the Docker VM disk is a separate, often smaller, limit shared with
+  every other project's volumes. Do not delete other projects' volumes to make room.
+- **Read-only checks:** `SELECT pg_size_pretty(pg_database_size(current_database()));`,
+  `df -h <archive-volume> <data-directory>`, and the target's provisioned storage.
+
 Generate schema rehearsal by adding `--schema-only` to a separate archive;
 it cannot test data loading, large objects, sequence state, or data-dependent
 constraints. Preserve all application schemas by default. If filters are
