@@ -4,18 +4,20 @@ Before submitting, please confirm the following:
 
 ### Folder structure
 - [ ] My skill lives at `skills/<my-skill-id>/`
-- [ ] The folder name matches the `id` field in `SKILL.md` (lowercase, hyphens only)
+- [ ] If I supplied `id`, it matches the folder name and the reviewer naming rule
 - [ ] `SKILL.md` is present in the skill folder
 - [ ] `LICENSE` is present in the skill folder
 
 ### Frontmatter
+Follow the [versioned reviewer contract](../CONTRIBUTING.md#frontmatter-contract).
+Recommended fields and legacy statuses are advisory, not additional requirements.
+
 - [ ] `name` field is filled in
 - [ ] `description` field clearly explains what the skill does, when to use it, and what triggers it
-- [ ] `id` field matches the folder name
-- [ ] `authors` field includes the contributor's name
-- [ ] `type` is set to `community` or `snowflake`
-- [ ] `status` is set to `stable`, `beta`, or `draft`
-- [ ] `categories` includes at least one relevant tag
+- [ ] Optional `id`, if supplied, matches the folder name
+- [ ] `author` or `authors` identifies contributors; conflicting aliases are reconciled
+- [ ] Optional `type` is `community` or `snowflake`; `partner` remains unsupported
+- [ ] Recommended `status` (`stable`, `beta`, `draft`) and `categories` have been considered; legacy status values warn only
 
 ### License
 - [ ] LICENSE is Apache 2.0

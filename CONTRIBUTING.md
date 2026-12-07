@@ -76,62 +76,61 @@ All skills and plugins must be licensed under Apache 2.0. Place the `LICENSE` fi
 
 Skills in this repo follow the [standard SKILL.md format](https://docs.snowflake.com/en/user-guide/cortex-code/extensibility#label-extensibility-skills) defined by Cortex Code.
 
-### Required frontmatter fields
+### Frontmatter contract
 
-The structure check requires only `name` and `description`, both nonblank YAML strings. Prefer a unique, lowercase, hyphenated `name` matching the folder; naming style and trigger wording remain recommendations, not structural failures. See the [Cortex Code extensibility docs](https://docs.snowflake.com/en/user-guide/cortex-code/extensibility#label-extensibility-skills) for runtime behavior.
+The versioned reviewer policy in [scripts/policy.py](skills/review-skill-sflabs/scripts/policy.py)
+is authoritative for mechanical checks (rules 1.4; adds blocking SQL-escaping checks, dependency pinning advisories, the plugin naming error, Python AST SQL detection and code/config syntax checks; other metadata/license decisions unchanged from 1.1). The table below is checked
+against that matrix by unit tests. It does not claim to define every Cortex Code
+client's metadata behavior. All listed fields reject unsupported YAML types;
+unknown fields are retained without validation. Duplicate keys and aliases fail.
 
-| Field | Description |
+<!-- reviewer-policy-table:start -->
+| Field | Reviewer contract |
 |---|---|
-| `name` | Skill name used for explicit invocation. |
-| `description` | Explain what the skill does and when to use it, including trigger keywords. |
+| `name` | Required nonblank string; directory match and 1-4 lowercase alphanumeric words separated by hyphens are advisory for standalone skills and a hard error for plugin skills. |
+| `description` | Required nonblank string; Use when prefix, Triggers: guidance and third-person wording are advisory. |
+| `id` | Optional; recommended. If present, must match the directory and [a-z0-9-]+ (error otherwise). |
+| `author` | Optional string, comma-separated names supported. Either author or authors satisfies the authorship recommendation; differing aliases require human review. |
+| `authors` | Optional string or list of strings. Same authorship and license-claim rules as author; neither spelling proves identity. |
+| `type` | Optional; recommended. Nonempty values: community or snowflake only (case-sensitive). Partner and all other values are unsupported errors pending maintainer approval; empty string warns, no default is inserted. |
+| `status` | Optional; recommended values: stable, beta, draft (case-sensitive). Legacy Published, Archived, Hidden and any other nonempty string warn, never fail on value alone; empty string warns. |
+| `categories` | Optional string or list of strings; missing or empty is advisory. No tag enum is enforced. |
+| `title` | Optional string; more than 30 characters is advisory, not a required catalog field. |
+| `summary` | Optional string; more than 140 characters is advisory, not a required catalog field. |
+| `tools` | Optional string or list of strings; no tool-name enum is enforced. This field grants no execution authority. |
+| `prompt` | Optional sample prompt string. |
+| `language` | Optional string; no language enum is enforced. en, es, it, fr, ja, ko and pt_br are examples, not an allowlist. |
+<!-- reviewer-policy-table:end -->
 
-### Optional frontmatter fields
+`partner` is not accepted: earlier guidance contradicted the existing validator.
+Do not migrate legacy status strings merely to satisfy an advisory check.
+An `author` list remains an unsupported type; use the established `authors` list
+form instead. Blank/absent author claims produce a recommendation, not a failure.
+When both aliases are present, comma-separated, trimmed, case-insensitive sets
+are compared; conflicting claims warn and neither alias overrides the other.
 
-These fields are recommended where useful, not required. When present, their types are checked:
+### License content and human approval
 
-| Field | Accepted type and recommendation |
-|---|---|
-| `id` | String matching the directory exactly: lowercase letters/numbers separated by single hyphens, with no leading/trailing hyphen. |
-| `title`, `summary` | Strings; recommended limits of 30 and 140 characters respectively. |
-| `prompt`, `author` | Strings: an example prompt and author attribution. |
-| `language` | String; suggested values: `en`, `es`, `it`, `fr`, `ja`, `ko`, `pt_br`. |
-| `type` | String; suggested values: `community`, `snowflake`, `partner`. No employment inference from names or emails. |
-| `status` | String; both `stable`/`beta`/`draft` and `Published`/`Archived`/`Hidden` are recognized. |
-| `tools` | List of strings. See the [tools reference](https://docs.snowflake.com/en/user-guide/cortex-code/tools). |
-| `authors`, `categories`, `tags`, `allowed-tools` | String or list of strings, supporting legacy and newer metadata. |
+A root `LICENSE` must match an entire pinned repository source template, not
+just contain a license name. See the [policy reference](skills/review-skill-sflabs/workflows/format-check.md)
+for exact source paths, normalization and limitations. The public repository
+LICENSE files also supply the full test fixtures; tests do not substitute headings.
 
-Other string values for language/type/status and longer title/summary values produce advisories, not structural failures. Unknown fields are allowed subject to the YAML safety limits below.
+Community guidance remains Apache 2.0; employee guidance remains the Snowflake
+Skills License. The existing mechanical employee-email rule applies equally to
+`author` and `authors`: a case-insensitive `@snowflake.com` marker in either
+requires Snowflake license content, even if the aliases conflict. It is a claim,
+not authenticated employment. A name alone or `type: snowflake` does not add a
+new licensing failure; ambiguous or contradictory affiliation is for human review.
+Every result includes a license-applicability advisory. A complete legacy Apache
+notice match also warns that it is not the full terms.
 
-### Advisory structure check
-
-The new `skill-structure.yml` checks the entire head tree of each affected retained `skills/<directory>/`, including when only a supporting file changed. Each must contain regular, nonempty UTF-8 `SKILL.md` and `LICENSE` files. Frontmatter must be a YAML mapping with no duplicate keys, aliases, or custom tags. Symlinks and submodules are rejected; executable-mode regular blobs and binary assets are allowed as data, never executed. Entire skill deletion is reported, while deleting a required file from a retained skill fails.
-
-Plugins under `plugins/<plugin>/` are covered too. Any change inside a retained plugin checks that its folder is a lowercase hyphenated slug, that it has a nonempty root `LICENSE`, and that `.cortex-plugin/plugin.json` is a JSON object with nonblank string `name`, `version`, and `description`, where `name` matches the folder. Changed skills in `plugins/<plugin>/skills/<directory>/` get the same full skill check, except that the plugin's root `LICENSE` covers them, so a skill-level `LICENSE` is optional. Changing the plugin `LICENSE` rechecks all of that plugin's skills. The MCP configuration (a root `.mcp.json`, or the file or object named by the manifest's `mcpServers`) must be a JSON object with an `mcpServers` object whose entries each have a string `url` or `command`. Hooks, agents, and other plugin files are not read.
-
-The check also emits advisory findings, which never change the result on their own:
-
-- Missing recommended metadata (`id`, `type`, `status`, `categories`, and `author` or `authors`), and descriptions that don't start with "Use when", lack "Triggers:", or use first-person wording.
-- A skill folder or `name` that another skill in `skills/` or `plugins/*/skills/` already uses.
-- A `LICENSE` that matches none of the repository's pinned license texts, or matches only a legacy notice. This compares text only and is not legal approval.
-- Local links in `SKILL.md` whose target doesn't exist, whose `#heading` anchor isn't in the file, or that escape the bundle. A top-level skill must link within its own folder; a plugin skill may link anywhere inside its plugin. Target files are not read.
-- MCP servers that run a local `command` or use a non-HTTPS `url`.
-- A plugin that isn't linked from the root `README.md` Plugins table.
-
-Secret-like values (private keys, AWS and GitHub tokens, and `password`/`api_key`/`secret_key`/`access_token` assignments) in `SKILL.md`, `LICENSE`, or MCP configuration fail the check. The matched value is never printed.
-
-Limits are 20 affected skills, 20 affected plugins, 500 entries per skill, depth 12, 64 KiB for `SKILL.md`, `plugin.json`, and MCP configuration, 256 KiB for `LICENSE` and the root `README.md`, 200 local links per `SKILL.md`, plus bounded parsing, diagnostics, and Git operations. Malformed paths, exceeded limits, or unavailable revisions fail as incomplete; ask a maintainer to handle larger submissions. Exit codes: 0 valid/no relevant changes, 1 structural violations, 2 incomplete inspection. Passing checks structure and a fixed set of secret patterns, not execution safety, semantic quality, complete absence of secrets, or legal approval. `LICENSE` presence is not proof of an appropriate or valid license; human review remains required.
-
-The read-only job sparse-checks out only the checker and dependency lock from the maintainer-reviewed PR **base SHA**, then installs the hash-locked PyYAML wheel from PyPI. It reads candidate Git objects without checking out, importing, installing, or running candidate files. It uses Python 3.12 on an x64 Ubuntu runner, no shared cache, and no custom token or repository secrets. It posts no comments or artifacts.
-
-**Bootstrap and checker changes:** if the base lacks the checker or lock, the job fails clearly, never falls back to candidate code, and never skips to green. Maintainers must review and run the proposed tests locally from a reviewed checkout with Python 3.12 and PyYAML 6.0.3 already available:
-
-```sh
-python3 -I -B -m unittest discover -s .github/tests -p test_skill_structure.py -v
-```
-
-This includes workflow source-contract tests; the PR job does not run candidate tests. Until checker/lock changes merge into the trusted base, the admission result uses the old checker (or fails bootstrap), not the proposed implementation. The wheel lock is Linux x64-specific, not a portable local development lock.
-
-**Advisory, not an authoritative gate:** an ordinary `pull_request` can modify its workflow, so this configuration does not prevent an arbitrarily edited workflow from executing candidate code or forging a result. Authoritative enforcement requires an independently enforced source workflow through an external organization/enterprise ruleset; that setup and its availability have not been verified. A required status name or CODEOWNERS alone is not equivalent. This workflow covers normal PRs, not merge queues. The existing `validate-skill.yml` and manual skill reviewer remain unchanged, parallel advisory signals with their own legacy behavior; neither is reused by this checker.
+Matching verifies content against local evidence, not legal correctness, identity,
+attribution, the applicable agreement, or permission to distribute. External
+maintainer/legal approval of templates and permitted substitutions is outstanding.
+Do not copy a source author's copyright/name to make a new skill pass. Changed
+attributions, new templates, and other unmatched content need maintainer review;
+this implementation does not authorize automatic licensing edits.
 
 
 ### Starting point
@@ -156,16 +155,19 @@ Pick any existing skill in `skills/` whose shape matches what you're building, c
 
 ## Review your skill before submitting
 
-Before opening a pull request, run `$review-skill-sflabs` against your skill directory. The skill is itself published in this repo and provides a pre-PR readiness check: format validation, public-web duplicate search, data-policy reasoning, and catalog-fit check (overlap with bundled skills, scope flexibility). It applies safe mechanical fixes in place (with your confirmation) and flags content rewrites for you to address manually.
+Before opening a pull request, run `$review-skill-sflabs` against your skill directory using a separately installed, reviewed copy of the reviewer. It runs deterministic checks in a restricted Docker container without executing candidate scripts or loading their instructions into the host agent. Docker must be running; there is no host-native fallback. The reviewer requires a trusted local image ID and does not automatically build an image from the candidate. See the reviewer's prerequisites for provisioning.
 
-Install and run it in a Cortex Code session:
+Installation and distribution of the contained reviewer are not approved yet.
+Use only an already independently approved copy; do not install candidate tooling
+or treat a repository URL as a release channel. The offline local snapshot recipe,
+image-provisioning gates, and CI owner checklist are in the
+[packaging reference](skills/review-skill-sflabs/workflows/format-check.md#dependencies-and-packaging).
 
-```
-/skill add https://github.com/Snowflake-Labs/coco-skills.git/skills/review-skill-sflabs
-$review-skill-sflabs <path-to-your-skill>
-```
+The output separates mechanical validation (`passed`, `failed`, `incomplete`, `blocked`, or `unavailable`) from human editorial judgment. File IDs and line numbers avoid copying candidate text or secrets into agent context. Binary/unsupported files are reported as incomplete, not silently skipped. No automatic fixes, public-web searches, or live model calls are performed. Catalog matching uses a partial pinned 26-name public Labs snapshot and returns at most three hashed related-entry IDs with fixed human questions; it does not establish originality or usefulness. Bounded Markdown link/anchor/fence/routing checks are advisory and exclude code examples; they do not establish workflow termination. CI compares complete base/head bundles with the same trusted image. Missing, unsafe or incomplete baselines are not comparable, never proof of resolution; head failures remain failures.
 
-The output is a verdict (🟢 promote / 🟡 adapt / 🟠 skip) plus a concrete checklist of issues. Address any 🟠 *Needs Attention* findings before opening the PR.
+Required mechanical checks follow the [frontmatter contract](#frontmatter-contract) and [license content rules](#license-content-and-human-approval). Catalog display and wording guidance is advisory. Secret detection is best effort, not a security certification. Acceptance still requires human review.
+
+The CI integration is an inert template, not an enforced admission gate. Its thin Action uses independently approved tooling and a preloaded immutable image, separate from both PR base and head data. There are no automatic builds, pulls, installs or uploads. Bootstrap needs an independently reviewed launcher/image pair plus an external, separately managed authoritative required workflow; a historical base without the validator and a candidate's proposed tests cannot establish that trust. A PR can replace this workflow, its Action or claimed digest, so PR metadata and same-name status checks do not prove authority. Organization/ruleset IDs, enforcement bindings, owners, runner provisioning and distribution rights remain unknown or unapproved; the linked owner checklist records required evidence. This change does not configure or enable those controls.
 
 Running it does not gate PR acceptance — it is advisory. Final review is human-in-the-loop and reviewers may decline or request changes regardless of what the skill reports.
 
@@ -183,7 +185,7 @@ Skills created interactively are saved to `~/.snowflake/cortex/skills/<skill-nam
 
 1. [Fork this repo](https://github.com/Snowflake-Labs/coco-skills/fork) and clone your fork locally
 2. Copy an existing skill folder from `skills/` (see "Starting point" above) into a new folder named your skill's `name` (lowercase, hyphens)
-3. Open `SKILL.md` and fill in all required frontmatter fields, then add a `LICENSE` file (Apache 2.0)
+3. Open `SKILL.md` and fill in `name` and `description`, then review the recommended fields and add a `LICENSE` under the content and human-approval rules above
 4. Confirm your skill name is not already used by a bundled skill: run `/skill` in a Cortex Code session to see all skills grouped by location, or inspect `~/.local/share/cortex/<version>/bundled_skills/` directly
 5. Test your skill against your example prompt and confirm the behavior matches what you described
 6. Submit your pull request. You can do this entirely from inside a Cortex Code session:
