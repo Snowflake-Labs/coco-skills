@@ -1,13 +1,22 @@
 # Supaflow
 
-**ETL data pipelines & dbt core**
+**Data pipelines, dbt Core™, and reverse ETL for Snowflake**
 
 By Supaflow, LLC · Data & Analytics
 
-Build and run data pipelines directly in Snowflake CoCo (formerly Cortex Code). Move data across SaaS
-apps, databases, data warehouses, and data lakes. Transform data using dbt Core™
-models and sync data to your business apps with reverse ETL. Orchestrate
-pipelines, manage schedules, and troubleshoot issues—all through conversation.
+Build, run, and troubleshoot data pipelines directly in Snowflake CoCo (formerly Cortex Code), all through conversation.
+
+- **Move data:** load data from SaaS apps, databases, data warehouses, and data lakes into Snowflake with ETL and ELT pipelines, and sync it back to your business apps with reverse ETL.
+- **Transform with dbt Core™:** import a project from Git, edit models and tests, run individual dbt commands, review test results and lineage, and commit and push changes on a branch.
+- **Operate:** create and test connections, schedule pipelines, follow job status and logs, and diagnose failed runs.
+- **Run pipelines in your Snowflake account:** with the Supaflow Native App, pipelines run on your Snowflake compute using Snowpark Container Services.
+- **Extend:** build custom Python source connectors with the local CoCo CLI and deploy them to a private Docker agent.
+
+**Try asking**
+
+- "Set up the Supaflow Native App in this Snowflake account."
+- "Load HubSpot companies and deals into Snowflake every night at 2 AM UTC."
+- "Create a dbt model of revenue by customer, test that customer IDs are unique, and show me the results."
 
 ## Run pipelines inside your Snowflake account
 

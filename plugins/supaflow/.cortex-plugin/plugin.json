@@ -1,7 +1,7 @@
 {
   "name": "supaflow",
-  "version": "0.2.0",
-  "description": "ETL data pipelines & dbt core",
+  "version": "0.2.1",
+  "description": "Build, run, and troubleshoot Supaflow data pipelines from CoCo. Load data from SaaS apps, databases, and data lakes into Snowflake, build and test dbt Core™ models with Git branch workflows, sync data back to business apps with reverse ETL, and manage schedules and jobs. Run pipelines inside your Snowflake account with the Supaflow Native App, or build custom Python source connectors with the local CoCo CLI.",
   "author": {
     "name": "Supaflow, LLC",
     "url": "https://www.supa-flow.io"

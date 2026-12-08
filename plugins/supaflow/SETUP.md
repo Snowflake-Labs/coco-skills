@@ -89,4 +89,4 @@ changes require approval; connection or workload tests are separately scoped.
 
 This skill is bundled for CoCo CLI. The Snowsight external MCP connector alone
 does not install the skill; follow the [Snowsight setup guide](https://www.supa-flow.io/docs/settings/cortex-code-snowsight)
-to upload the three skill folders.
+to upload the three Snowsight skills (setup, using-supaflow, and setup-supaflow-native-app). The CoCo CLI bundle also includes build-supaflow-connector and manage-supaflow-agent for use on the local host.
