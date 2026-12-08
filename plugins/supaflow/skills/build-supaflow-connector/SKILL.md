@@ -20,7 +20,7 @@ Run this workflow only in local CoCo CLI with a shell on the intended host. In S
 
 Before any filesystem, scaffold, or account action, confirm the session can run commands on the intended machine and run `supaflow connectors --help`. Use the shell itself to establish the machine identity and execute the probe. A device link, shared folder, filesystem extension or similarly named MCP tool does not satisfy this check. If the host shell or probe is unavailable, do not try a scaffold or any fallback through those tools. If the CLI or authoring commands are unavailable, report the missing capability and stop the build. Continue any independently requested hosted Supaflow operations using the connected app.
 
-Use the installed CLI's help to confirm `init`, `check`, `test`, `lock`, and `build`. Check for `uv` and a compatible Python interpreter. Local development uses a writable project directory and requires no Supaflow login.
+Standalone source authoring is available in Supaflow CLI 0.9.0 and later. Use the installed CLI's help to confirm `init`, `check`, `test`, `lock`, and `build`. Check for `uv` and a compatible Python interpreter. Local development uses a writable project directory and requires no Supaflow login.
 
 ## Scaffold the source
 
@@ -32,7 +32,11 @@ supaflow connectors check --project ./orders
 supaflow connectors test --project ./orders
 ```
 
-For an offline build, add `--offline` to init, check, test and build. Use existing cached dependencies. If init reports `LOCK_FAILED`, inspect the error, writable project and temporary directories, and active cache (`uv cache dir`). An empty `UV_CACHE_DIR` hides cached packages. If the cache must be inside scratch, use a writable copy of the relevant populated cache. Retry in a fresh target after correcting the cause. If a required dependency is missing, identify it where possible and ask before downloading on an offline run. Let the CLI generate project locks.
+For an offline build, add `--offline` to `init`, `check`, `test`, `lock`, `manifest generate` and `build`. Use existing cached dependencies. If init reports `LOCK_FAILED`, inspect the error, writable project and temporary directories, and active cache (`uv cache dir`). An empty `UV_CACHE_DIR` hides cached packages. If the cache must be inside scratch, use a writable copy of the relevant populated cache. Retry in a fresh target after correcting the cause. If a required dependency is missing, identify it where possible and ask before downloading on an offline run. Let the CLI generate project locks.
+
+## Python SDK source contract
+
+For `custom-source`, keep the generated `BaseConnector` subclass and its `ConnectorDefinition`. Declare user settings with `ConnectorProperty`. Return `SchemaResult` with the discoverable objects and fields. In `read(request)`, validate the selected object, stream records through `request.record_emitter.emit(record)`, then call `complete()` once and use its `records_emitted` for `ReadStatistics.records_read`. Keep the source-only unsupported stage behavior. For API and SQL templates, implement the generated adapter hooks and let their runtime perform emission.
 
 ## Implement and verify
 
