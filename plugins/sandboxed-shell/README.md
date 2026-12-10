@@ -177,6 +177,9 @@ python3 <plugin directory>/bin/sbx.py doctor
 to `--plugin-dir`. Ask the agent to run `uname -s`. It prints `Linux`, whatever your
 machine is. Configuration and the team setup are in [SETUP.md](SETUP.md).
 
+For a step by step walkthrough, see the guide
+[Run CoCo CLI shell commands in an OpenShell sandbox](https://www.snowflake.com/en/developers/guides/coco-sandboxed-shell-with-openshell/).
+
 ## Good to know
 
 - The sandbox is Linux. Files and directories named `node_modules`, `.venv`, `venv`,
