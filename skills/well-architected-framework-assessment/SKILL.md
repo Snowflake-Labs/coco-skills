@@ -186,8 +186,8 @@ Subagent results already include `name`, `domain`, `value`, and `remediation` fi
 - For **mixed controls** (both manual and automated checks): re-grade the control holistically by combining the manual check result and the subagent's automated check results, then matching against the control's `thresholds`. The thresholds for mixed controls describe combined criteria.
 
 **Mixed-control grading examples:**
-- **OPEX-10 (IaC in Use):** Automated check finds 0 Git repos (needs_attention). Manual check: user says "No — all manual" (needs_attention). Both signals align → control = `needs_attention`.
-- **OPEX-10 (IaC in Use):** Automated check finds 2 Git repos (on_track signal). Manual check: user says "Partial — some adoption" (needs_improvement signal). Threshold says "User confirms active IaC usage, or Git repositories exist with evidence of automated deployments" — repos exist but user confirms partial → control = `needs_improvement`.
+- **OPEX-10 (IaC in Use):** Automated checks find 0 DCM Projects and 0 Git repos (needs_attention). Manual check: user says "No — all manual" (needs_attention). Both signals align → control = `needs_attention`.
+- **OPEX-10 (IaC in Use):** Automated checks find 2 DCM Projects or Git repos (on_track signal). Manual check: user says "Partial — some adoption" (needs_improvement signal). Threshold says "User confirms active declarative IaC usage, or DCM Projects or Git repositories exist with evidence of automated deployments" — projects/repos exist but user confirms partial → control = `needs_improvement`.
 - **REL-3 (Cross-Region DR):** Automated check finds 2 distinct regions (on_track signal). Manual check: user says "Yes — different region/cloud" (on_track). Both align → control = `on_track`.
 
 #### 3b. Build the Canonical JSON Object (Single Source of Truth)

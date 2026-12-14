@@ -399,11 +399,11 @@ controls:
     name: IaC in Use
     domain: Automation
     remediation: >
-      Adopt Infrastructure as Code tools (Terraform, Pulumi, SnowCLI, dbt, Schemachange) for managing Snowflake objects. Automate deployments via SERVICE user accounts for consistency and auditability.
+      Adopt declarative Infrastructure as Code to manage Snowflake objects: use DCM Projects as the Snowflake-native default for supported Snowflake objects (databases, schemas, warehouses, roles, grants, pipelines, and access policies), and the Snowflake Terraform provider for account/user setup and external integrations. Automate deployments via dedicated SERVICE user accounts (with workload identity federation / OIDC where supported) for consistency and auditability.
     thresholds:
-      on_track: "User confirms active IaC usage, or Git repositories exist with evidence of automated deployments"
-      needs_improvement: "User confirms partial IaC adoption, or Git repositories exist but user reports manual or unknown deployment processes"
-      needs_attention: "User confirms all changes are manual and no Git repositories exist, or the user does not know and no Git repositories exist"
+      on_track: "User confirms active declarative IaC usage, or DCM Projects or Git repositories exist with evidence of automated deployments"
+      needs_improvement: "User confirms partial IaC adoption, or DCM Projects or Git repositories exist but user reports manual or unknown deployment processes"
+      needs_attention: "User confirms all changes are manual and no DCM Projects or Git repositories exist, or the user does not know and no DCM Projects or Git repositories exist"
     checks:
       - id: OPEX-10a
         name: Git Repository Integrations
@@ -416,12 +416,19 @@ controls:
         name: IaC Tool Adoption
         type: manual
         metric: user_response
-        question: "Do you use Infrastructure as Code (Terraform, SnowCLI, Git-based deployment) to manage Snowflake objects?"
+        question: "Do you use declarative Infrastructure as Code (DCM Projects, Terraform, Snowflake CLI, Git-based deployment) to manage Snowflake objects?"
         question_options:
           - "Yes — actively used"
           - "Partial — some adoption"
           - "No — all manual"
           - "I don't know"
+
+      - id: OPEX-10c
+        name: DCM Projects Configured
+        type: automated
+        metric: rows_returned
+        sql: |
+          SHOW DCM PROJECTS IN ACCOUNT;
 
   - id: OPEX-11
     name: CI/CD Pipelines
