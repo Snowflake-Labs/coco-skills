@@ -399,7 +399,7 @@ controls:
     name: IaC in Use
     domain: Automation
     remediation: >
-      Adopt declarative Infrastructure as Code to manage Snowflake objects: use DCM Projects as the Snowflake-native default for supported Snowflake objects (databases, schemas, warehouses, roles, grants, pipelines, and access policies), and the Snowflake Terraform provider for account/user setup and external integrations. Automate deployments via dedicated SERVICE user accounts (with workload identity federation / OIDC where supported) for consistency and auditability.
+      Adopt Infrastructure as Code tools for managing Snowflake objects. Prefer declarative tools: DCM Projects as the Snowflake-native default for supported Snowflake objects (databases, schemas, warehouses, roles, grants, pipelines, and access policies), and the Snowflake Terraform provider for account/user setup and external integrations. Automate deployments via dedicated SERVICE user accounts (with workload identity federation / OIDC where supported) for consistency and auditability.
     thresholds:
       on_track: "User confirms active declarative IaC usage, or DCM Projects or Git repositories exist with evidence of automated deployments"
       needs_improvement: "User confirms partial IaC adoption, or DCM Projects or Git repositories exist but user reports manual or unknown deployment processes"
