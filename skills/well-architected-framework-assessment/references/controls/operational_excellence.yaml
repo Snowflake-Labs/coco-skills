@@ -434,7 +434,7 @@ controls:
     name: CI/CD Pipelines
     domain: Automation
     remediation: >
-      Implement CI/CD pipelines for automated testing and deployment of data pipelines to reduce manual errors and improve release velocity.
+      Implement CI/CD pipelines for automated testing and deployment of data pipelines to reduce manual errors and improve release velocity. With DCM Projects, run DCM PLAN on every pull request to preview the exact changes, block the merge if the plan fails or violates your security and cost guidelines, and run DCM DEPLOY on merge through a dedicated service user. Snowflake's published GitHub Actions for DCM Projects authenticate with workload identity federation (OIDC), so the CI system stores no long-lived credentials.
     thresholds:
       on_track: "CI/CD pipelines with automated testing are in place"
       needs_improvement: "Some CI/CD pipelines exist but coverage is partial"
@@ -634,7 +634,7 @@ controls:
     name: SDLC Process
     domain: Collaboration
     remediation: >
-      Document a Software Development Lifecycle process for Snowflake with change management and dev/test/prod promotion gates.
+      Document a Software Development Lifecycle process for Snowflake with change management and dev/test/prod promotion gates. With DCM Projects, deploy the same definitions to every environment as separate manifest targets, parameterized per environment, so what was tested is exactly what is deployed. Give each feature branch an isolated environment through a separate DCM project object with templated names, and remove it with PURGE after the merge. Grant the role that owns production objects only to the deployment pipeline's service user, so production changes arrive only through a reviewed merge. Document rollback: preview with PLAN FROM DEPLOYMENT <id>, redeploy the last known-good deployment with DEPLOY FROM DEPLOYMENT <id>, then revert the change in Git (this reapplies object definitions only and does not undo DML).
     thresholds:
       on_track: "A documented SDLC process with promotion gates is in place"
       needs_improvement: "An informal process exists but it is not fully documented"
