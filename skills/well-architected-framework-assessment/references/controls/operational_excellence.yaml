@@ -399,7 +399,7 @@ controls:
     name: IaC in Use
     domain: Automation
     remediation: >
-      Adopt Infrastructure as Code tools for managing Snowflake objects. Prefer declarative tools: DCM Projects as the Snowflake-native default for supported Snowflake objects (databases, schemas, warehouses, roles, grants, pipelines, and access policies), and the Snowflake Terraform provider for account/user setup and external integrations. Automate deployments via dedicated SERVICE user accounts (with workload identity federation / OIDC where supported) for consistency and auditability.
+      Manage Snowflake objects declaratively with Infrastructure as Code, so the desired state is versioned, reviewable, and reproducible. DCM Projects is Snowflake's native declarative option for Snowflake objects (databases, schemas, warehouses, roles, grants, pipelines, and access policies); tools such as the Snowflake Terraform provider also fit, especially for account setup and external integrations. Automate deployments through dedicated SERVICE users (with workload identity federation / OIDC where supported) for consistency and auditability.
     thresholds:
       on_track: "User confirms active declarative IaC usage, or DCM Projects or Git repositories exist with evidence of automated deployments"
       needs_improvement: "User confirms partial IaC adoption, or DCM Projects or Git repositories exist but user reports manual or unknown deployment processes"
@@ -434,7 +434,7 @@ controls:
     name: CI/CD Pipelines
     domain: Automation
     remediation: >
-      Implement CI/CD pipelines for automated testing and deployment of data pipelines to reduce manual errors and improve release velocity. With DCM Projects, run DCM PLAN on every pull request to preview the exact changes, block the merge if the plan fails or violates your security and cost guidelines, and run DCM DEPLOY on merge through a dedicated service user. Snowflake's published GitHub Actions for DCM Projects authenticate with workload identity federation (OIDC), so the CI system stores no long-lived credentials.
+      Implement CI/CD pipelines for automated testing and deployment of data pipelines to reduce manual errors and improve release velocity. With DCM Projects you can build a declarative CI/CD validation process: preview changes on every pull request and deploy on merge. See https://docs.snowflake.com/en/user-guide/dcm-projects/dcm-projects-cicd.
     thresholds:
       on_track: "CI/CD pipelines with automated testing are in place"
       needs_improvement: "Some CI/CD pipelines exist but coverage is partial"
@@ -634,7 +634,7 @@ controls:
     name: SDLC Process
     domain: Collaboration
     remediation: >
-      Document a Software Development Lifecycle process for Snowflake with change management and dev/test/prod promotion gates. With DCM Projects, deploy the same definitions to every environment as separate manifest targets, parameterized per environment, so what was tested is exactly what is deployed. Give each feature branch an isolated environment through a separate DCM project object with templated names, and remove it with PURGE after the merge. Grant the role that owns production objects only to the deployment pipeline's service user, so production changes arrive only through a reviewed merge. Document rollback: preview with PLAN FROM DEPLOYMENT <id>, redeploy the last known-good deployment with DEPLOY FROM DEPLOYMENT <id>, then revert the change in Git (this reapplies object definitions only and does not undo DML).
+      Document a Software Development Lifecycle process for Snowflake with change management and dev/test/prod promotion gates. A declarative approach such as DCM Projects lets you deploy the same definitions to every environment, so what was tested is exactly what is deployed. Restrict production changes to a reviewed pipeline, and document how to roll back.
     thresholds:
       on_track: "A documented SDLC process with promotion gates is in place"
       needs_improvement: "An informal process exists but it is not fully documented"
