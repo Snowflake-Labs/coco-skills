@@ -399,11 +399,11 @@ controls:
     name: IaC in Use
     domain: Automation
     remediation: >
-      Adopt Infrastructure as Code tools (Terraform, Pulumi, SnowCLI, dbt, Schemachange) for managing Snowflake objects. Automate deployments via SERVICE user accounts for consistency and auditability.
+      Manage Snowflake objects declaratively with Infrastructure as Code, so the desired state is versioned, reviewable, and reproducible. DCM Projects is Snowflake's native declarative option for Snowflake objects (databases, schemas, warehouses, roles, grants, pipelines, and access policies); tools such as the Snowflake Terraform provider also fit, especially for account setup and external integrations. Automate deployments through dedicated SERVICE users (with workload identity federation / OIDC where supported) for consistency and auditability.
     thresholds:
-      on_track: "User confirms active IaC usage, or Git repositories exist with evidence of automated deployments"
-      needs_improvement: "User confirms partial IaC adoption, or Git repositories exist but user reports manual or unknown deployment processes"
-      needs_attention: "User confirms all changes are manual and no Git repositories exist, or the user does not know and no Git repositories exist"
+      on_track: "User confirms active declarative IaC usage, or DCM Projects or Git repositories exist with evidence of automated deployments"
+      needs_improvement: "User confirms partial IaC adoption, or DCM Projects or Git repositories exist but user reports manual or unknown deployment processes"
+      needs_attention: "User confirms all changes are manual and no DCM Projects or Git repositories exist, or the user does not know and no DCM Projects or Git repositories exist"
     checks:
       - id: OPEX-10a
         name: Git Repository Integrations
@@ -416,18 +416,25 @@ controls:
         name: IaC Tool Adoption
         type: manual
         metric: user_response
-        question: "Do you use Infrastructure as Code (Terraform, SnowCLI, Git-based deployment) to manage Snowflake objects?"
+        question: "Do you use declarative Infrastructure as Code (DCM Projects, Terraform, Snowflake CLI, Git-based deployment) to manage Snowflake objects?"
         question_options:
           - "Yes — actively used"
           - "Partial — some adoption"
           - "No — all manual"
           - "I don't know"
 
+      - id: OPEX-10c
+        name: DCM Projects Configured
+        type: automated
+        metric: rows_returned
+        sql: |
+          SHOW DCM PROJECTS IN ACCOUNT;
+
   - id: OPEX-11
     name: CI/CD Pipelines
     domain: Automation
     remediation: >
-      Implement CI/CD pipelines for automated testing and deployment of data pipelines to reduce manual errors and improve release velocity.
+      Implement CI/CD pipelines for automated testing and deployment of data pipelines to reduce manual errors and improve release velocity. With DCM Projects you can build a declarative CI/CD validation process: preview changes on every pull request and deploy on merge. See https://docs.snowflake.com/en/user-guide/dcm-projects/dcm-projects-cicd.
     thresholds:
       on_track: "CI/CD pipelines with automated testing are in place"
       needs_improvement: "Some CI/CD pipelines exist but coverage is partial"
@@ -627,7 +634,7 @@ controls:
     name: SDLC Process
     domain: Collaboration
     remediation: >
-      Document a Software Development Lifecycle process for Snowflake with change management and dev/test/prod promotion gates.
+      Document a Software Development Lifecycle process for Snowflake with change management and dev/test/prod promotion gates. A declarative approach such as DCM Projects lets you deploy the same definitions to every environment, so what was tested is exactly what is deployed. Restrict production changes to a reviewed pipeline, and document how to roll back.
     thresholds:
       on_track: "A documented SDLC process with promotion gates is in place"
       needs_improvement: "An informal process exists but it is not fully documented"
