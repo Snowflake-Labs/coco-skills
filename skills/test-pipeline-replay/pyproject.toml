@@ -1,0 +1,6 @@
+[project]
+name = "test-pipeline-replay"
+version = "0.1.0"
+description = "Synthetic Snowflake pipeline replay regression harness"
+requires-python = ">=3.12"
+dependencies = []
