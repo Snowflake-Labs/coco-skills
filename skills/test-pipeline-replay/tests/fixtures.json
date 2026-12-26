@@ -1,0 +1,504 @@
+{
+  "format_version": 1,
+  "columns": [
+    "business_key",
+    "source_version",
+    "payload_value"
+  ],
+  "contract": {
+    "target_key": "business_key",
+    "event_identity": [
+      "business_key",
+      "source_version"
+    ],
+    "version_order": "per_business_key",
+    "duplicate_policy": "identical_events_are_idempotent",
+    "conflict_policy": "reject_entire_batch",
+    "stale_event_policy": "ignore",
+    "target_grain": "one_row_per_business_key",
+    "deletes_supported": false
+  },
+  "cases": [
+    {
+      "id": "R01",
+      "name": "Initial incremental load",
+      "initial_rows": [],
+      "steps": [
+        {
+          "op": "apply",
+          "batch": [
+            [
+              "A",
+              1,
+              10
+            ],
+            [
+              "B",
+              1,
+              20
+            ]
+          ],
+          "expect": "APPLIED",
+          "expected_rows": [
+            [
+              "A",
+              1,
+              10
+            ],
+            [
+              "B",
+              1,
+              20
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "id": "R02",
+      "name": "Replay identical committed batch",
+      "initial_rows": [
+        [
+          "A",
+          1,
+          10
+        ]
+      ],
+      "steps": [
+        {
+          "op": "apply",
+          "batch": [
+            [
+              "A",
+              2,
+              15
+            ],
+            [
+              "B",
+              1,
+              20
+            ]
+          ],
+          "expect": "APPLIED",
+          "expected_rows": [
+            [
+              "A",
+              2,
+              15
+            ],
+            [
+              "B",
+              1,
+              20
+            ]
+          ]
+        },
+        {
+          "op": "apply",
+          "batch": [
+            [
+              "A",
+              2,
+              15
+            ],
+            [
+              "B",
+              1,
+              20
+            ]
+          ],
+          "expect": "APPLIED",
+          "expected_rows": [
+            [
+              "A",
+              2,
+              15
+            ],
+            [
+              "B",
+              1,
+              20
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "id": "R03",
+      "name": "Identical duplicates within a batch",
+      "initial_rows": [
+        [
+          "A",
+          1,
+          10
+        ]
+      ],
+      "steps": [
+        {
+          "op": "apply",
+          "batch": [
+            [
+              "A",
+              2,
+              15
+            ],
+            [
+              "A",
+              2,
+              15
+            ],
+            [
+              "B",
+              1,
+              20
+            ],
+            [
+              "B",
+              1,
+              20
+            ]
+          ],
+          "expect": "APPLIED",
+          "expected_rows": [
+            [
+              "A",
+              2,
+              15
+            ],
+            [
+              "B",
+              1,
+              20
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "id": "R04",
+      "name": "First-seen key with lower source version",
+      "initial_rows": [
+        [
+          "A",
+          5,
+          50
+        ]
+      ],
+      "steps": [
+        {
+          "op": "apply",
+          "batch": [
+            [
+              "B",
+              1,
+              20
+            ]
+          ],
+          "expect": "APPLIED",
+          "expected_rows": [
+            [
+              "A",
+              5,
+              50
+            ],
+            [
+              "B",
+              1,
+              20
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "id": "R05",
+      "name": "Out-of-order stale update",
+      "initial_rows": [
+        [
+          "A",
+          3,
+          30
+        ]
+      ],
+      "steps": [
+        {
+          "op": "apply",
+          "batch": [
+            [
+              "A",
+              1,
+              10
+            ]
+          ],
+          "expect": "APPLIED",
+          "expected_rows": [
+            [
+              "A",
+              3,
+              30
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "id": "R06",
+      "name": "Multiple versions within a batch",
+      "initial_rows": [
+        [
+          "A",
+          1,
+          10
+        ]
+      ],
+      "steps": [
+        {
+          "op": "apply",
+          "batch": [
+            [
+              "A",
+              3,
+              30
+            ],
+            [
+              "A",
+              2,
+              20
+            ],
+            [
+              "B",
+              2,
+              40
+            ],
+            [
+              "B",
+              1,
+              12
+            ]
+          ],
+          "expect": "APPLIED",
+          "expected_rows": [
+            [
+              "A",
+              3,
+              30
+            ],
+            [
+              "B",
+              2,
+              40
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "id": "R07",
+      "name": "Conflicting versions within a batch",
+      "initial_rows": [
+        [
+          "S",
+          1,
+          100
+        ]
+      ],
+      "steps": [
+        {
+          "op": "apply",
+          "batch": [
+            [
+              "A",
+              1,
+              10
+            ],
+            [
+              "A",
+              1,
+              11
+            ],
+            [
+              "A",
+              2,
+              20
+            ],
+            [
+              "B",
+              1,
+              30
+            ]
+          ],
+          "expect": "CONFLICT",
+          "expected_rows": [
+            [
+              "S",
+              1,
+              100
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "id": "R08",
+      "name": "Conflict with existing target version",
+      "initial_rows": [
+        [
+          "A",
+          2,
+          20
+        ]
+      ],
+      "steps": [
+        {
+          "op": "apply",
+          "batch": [
+            [
+              "A",
+              2,
+              99
+            ],
+            [
+              "B",
+              1,
+              30
+            ]
+          ],
+          "expect": "CONFLICT",
+          "expected_rows": [
+            [
+              "A",
+              2,
+              20
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "id": "R09",
+      "name": "Rollback and retry",
+      "initial_rows": [
+        [
+          "A",
+          1,
+          10
+        ]
+      ],
+      "steps": [
+        {
+          "op": "begin",
+          "expect": "OK",
+          "expected_rows": [
+            [
+              "A",
+              1,
+              10
+            ]
+          ]
+        },
+        {
+          "op": "apply",
+          "batch": [
+            [
+              "A",
+              2,
+              15
+            ],
+            [
+              "B",
+              1,
+              20
+            ]
+          ],
+          "expect": "APPLIED",
+          "expected_rows": [
+            [
+              "A",
+              2,
+              15
+            ],
+            [
+              "B",
+              1,
+              20
+            ]
+          ]
+        },
+        {
+          "op": "rollback",
+          "expect": "OK",
+          "expected_rows": [
+            [
+              "A",
+              1,
+              10
+            ]
+          ]
+        },
+        {
+          "op": "apply",
+          "batch": [
+            [
+              "A",
+              2,
+              15
+            ],
+            [
+              "B",
+              1,
+              20
+            ]
+          ],
+          "expect": "APPLIED",
+          "expected_rows": [
+            [
+              "A",
+              2,
+              15
+            ],
+            [
+              "B",
+              1,
+              20
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "id": "R10",
+      "name": "Empty incremental batch",
+      "initial_rows": [
+        [
+          "A",
+          1,
+          10
+        ],
+        [
+          "B",
+          2,
+          20
+        ]
+      ],
+      "steps": [
+        {
+          "op": "apply",
+          "batch": [],
+          "expect": "APPLIED",
+          "expected_rows": [
+            [
+              "A",
+              1,
+              10
+            ],
+            [
+              "B",
+              2,
+              20
+            ]
+          ]
+        }
+      ]
+    }
+  ]
+}
