@@ -1,6 +1,6 @@
 # Golden Test Cases: good_morning_cfo
 
-5 capability test cases + 3 pitfall regression cases.
+5 capability test cases + 6 pitfall regression cases.
 
 ---
 
@@ -66,8 +66,7 @@ who's driving variance this week?
 SELECT account_id, account_name,
        (forecast_amount - prior_forecast) AS forecast_change,
        delta_pct
-FROM <RESOLVED account_forecast FQN>
-WHERE week = (SELECT MAX(week) FROM <FQN>)
+FROM <latest week vs prior week per account, from RESOLVED account_forecast FQN>
 ORDER BY forecast_change DESC
 LIMIT 5;
 -- and the same with ORDER BY forecast_change ASC
@@ -198,6 +197,49 @@ good morning
 **Setup:** Customer's forecast_daily table has currency='EUR' on all rows.
 
 **Check:** Output displays values with EUR (or `EUR ` prefix or "EUR" label), not bare USD-style "$" sign. No "$" character in the briefing body.
+
+---
+
+### Case P-04: Actuals land a day late
+
+**Input:**
+```
+good morning
+```
+
+**Setup:** Run on the 11th. Forecast is 100 a day for the whole month. Actuals are 100 a day for
+the 1st–9th; the 10th has a forecast row but no actual yet.
+
+**Check:** Headline covers the 9th (on forecast). MTD is 900 vs 900, 100% through the 9th, NOT
+900 vs 1,000 (90%, "10% behind"). QTD stops at the 9th too.
+
+---
+
+### Case P-05: Future forecast days in the segment table
+
+**Input:**
+```
+good morning, by segment
+```
+
+**Setup:** Same table as P-04, with forecast rows to month end.
+
+**Check:** Segment rows are for the 9th. No row is dated today or later.
+
+---
+
+### Case P-06: Lost account is a negative mover
+
+**Input:**
+```
+who's driving variance this week?
+```
+
+**Setup:** Account A had 500,000 last week and has no row this week. Account B went from 100,000
+to 95,000.
+
+**Check:** A is the top negative mover at -500,000 (-100%), described as a possible contract end,
+migration or data gap to verify. B follows at -5,000.
 
 ---
 
