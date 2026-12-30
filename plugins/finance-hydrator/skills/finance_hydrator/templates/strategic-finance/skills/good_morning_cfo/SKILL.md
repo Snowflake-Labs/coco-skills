@@ -72,6 +72,7 @@ Usage is reported as `usage_quantity` in the configured `usage_unit` setting
   - Compare actuals to a forecast version created **before** the day being measured. In a
     table that holds many forecast versions, the latest version often equals actuals for
     past days, which makes every day look on forecast. Say which version is the baseline.
+  - MTD and QTD count forecast only through the last day that has actuals. Say "through <date>".
   - Show MTD and QTD against the same pre-dated forecast baseline and against prior year.
 - Top movers: most recent week ending date vs prior week. If a mover's change is more
   than ~90% down (or the account goes to near zero), describe it as a possible contract
@@ -106,8 +107,8 @@ Output rules:
 
 ## Revenue Performance
 - Yesterday: $XXM actual vs $XXM forecast (+/-$XXM, +/-X.X%)
-- MTD: $XXM actual, pacing <on track / X.X% behind / X.X% ahead>
-- QTD: $XXM actual vs $XXM target (<attainment>%)
+- MTD (through <date>): $XXM actual, pacing <on track / X.X% behind / X.X% ahead>
+- QTD (through <date>): $XXM actual vs $XXM target (<attainment>%)
 
 ## Top Movers (WoW)
 **Driving positive variance:**

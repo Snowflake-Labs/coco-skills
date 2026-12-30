@@ -112,27 +112,55 @@ tables:
         data_type: NUMBER
 
 verified_queries:
+  # Forecast rows exist for days with no actuals yet, so both queries stop at the
+  # last day that has actuals in each currency.
   - name: yesterday_total_actual_vs_forecast
     question: How did yesterday's actual revenue compare to forecast?
     sql: |
+      WITH daily AS (
+        SELECT activity_date, currency_code,
+               SUM(actual_amount) AS actual, SUM(forecast_amount) AS forecast
+        FROM revenue_forecast_actual
+        WHERE activity_date < CURRENT_DATE()
+        GROUP BY 1, 2
+      ),
+      landed AS (
+        SELECT *, MAX(IFF(actual IS NOT NULL, activity_date, NULL))
+                    OVER (PARTITION BY currency_code) AS last_actual_date
+        FROM daily
+      )
       SELECT
-        SUM(actual_amount)   AS actual,
-        SUM(forecast_amount) AS forecast,
-        SUM(actual_amount) - SUM(forecast_amount) AS variance,
-        DIV0(SUM(actual_amount) - SUM(forecast_amount),
-             NULLIF(SUM(forecast_amount), 0))    AS variance_pct
-      FROM revenue_forecast_actual
-      WHERE activity_date = DATEADD(day, -1, CURRENT_DATE());
+        activity_date,
+        currency_code,
+        actual,
+        forecast,
+        actual - forecast                              AS variance,
+        DIV0(actual - forecast, NULLIF(forecast, 0))   AS variance_pct
+      FROM landed
+      WHERE activity_date = last_actual_date;
 
   - name: mtd_pacing
     question: How is the month pacing vs forecast?
     sql: |
+      WITH daily AS (
+        SELECT activity_date, currency_code,
+               SUM(actual_amount) AS actual, SUM(forecast_amount) AS forecast
+        FROM revenue_forecast_actual
+        WHERE activity_date >= DATE_TRUNC('month', DATEADD(day, -1, CURRENT_DATE()))
+          AND activity_date <  CURRENT_DATE()
+        GROUP BY 1, 2
+      ),
+      landed AS (
+        SELECT *, MAX(IFF(actual IS NOT NULL, activity_date, NULL))
+                    OVER (PARTITION BY currency_code) AS last_actual_date
+        FROM daily
+      )
       SELECT
-        DATE_TRUNC('month', activity_date) AS month_start,
-        SUM(actual_amount)                 AS mtd_actual,
-        SUM(forecast_amount)               AS mtd_forecast,
-        DIV0(SUM(actual_amount), NULLIF(SUM(forecast_amount), 0)) AS attainment
-      FROM revenue_forecast_actual
-      WHERE activity_date >= DATE_TRUNC('month', CURRENT_DATE())
-        AND activity_date <  CURRENT_DATE()
+        currency_code,
+        MAX(last_actual_date)                          AS through_date,
+        SUM(actual)                                    AS mtd_actual,
+        SUM(forecast)                                  AS mtd_forecast,
+        DIV0(SUM(actual), NULLIF(SUM(forecast), 0))    AS attainment
+      FROM landed
+      WHERE activity_date <= last_actual_date
       GROUP BY 1;
